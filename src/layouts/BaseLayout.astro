@@ -62,6 +62,7 @@ const loadAnalytics = Boolean(ANALYTICS.cloudflareBeaconToken) && !sensitive;
 const csp = buildCsp(kind, { ads: adsEnabled, analytics: Boolean(ANALYTICS.cloudflareBeaconToken), forMeta: true });
 
 const pageTitle = fullTitle ? title : `${title} | ${SITE.name}`;
+const isHome = Astro.url.pathname === '/';
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const imageUrl = new URL(image, SITE.url).href;
 
@@ -96,6 +97,8 @@ const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {isHome && SITE.siteVerification.bing && <meta name="msvalidate.01" content={SITE.siteVerification.bing} />}
+    {isHome && SITE.siteVerification.google && <meta name="google-site-verification" content={SITE.siteVerification.google} />}
     <meta name="theme-color" content="#0D0D12" />
     <meta name="color-scheme" content="dark" />
 

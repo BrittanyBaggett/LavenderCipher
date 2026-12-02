@@ -25,6 +25,14 @@ export const SITE = {
     governingLaw: 'the State of Washington',
   },
   legalLastUpdated: '2026-12-01',
+  /**
+   * Search-engine ownership verification meta tags, added to the homepage only.
+   * Keep them after verification succeeds, or the site becomes unverified.
+   */
+  siteVerification: {
+    bing: 'E370A41F15E410D83991A91625FA6BD8', // <meta name="msvalidate.01">
+    google: '', // <meta name="google-site-verification">, if you ever use the meta-tag method
+  },
   /** CC BY 3.0 US attribution for the EFF wordlist (required by its license). */
   wordlistAttribution: {
     text: 'Passphrase words from the EFF Large Wordlist by the Electronic Frontier Foundation, licensed under CC BY 3.0 US.',

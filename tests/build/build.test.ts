@@ -129,6 +129,16 @@ describe('SEO', () => {
     expect(sitemap).not.toContain('404');
   });
 
+  it('has the Bing verification tag on the homepage only', () => {
+    const home = pages.find((p) => p.route === '/')!;
+    expect(home.doc.querySelector('meta[name="msvalidate.01"]')?.getAttribute('content')).toBe(
+      'E370A41F15E410D83991A91625FA6BD8',
+    );
+    for (const p of pages.filter((pg) => pg.route !== '/')) {
+      expect(p.doc.querySelector('meta[name="msvalidate.01"]'), p.route).toBeNull();
+    }
+  });
+
   it('has robots.txt pointing to the sitemap', () => {
     const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
     expect(robots).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);

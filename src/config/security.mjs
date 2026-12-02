@@ -119,7 +119,6 @@ export const COMMON_HEADERS = {
   'X-Permitted-Cross-Domain-Policies': 'none',
   'Permissions-Policy': [
     'accelerometer=()',
-    'ambient-light-sensor=()',
     'autoplay=()',
     'bluetooth=()',
     'browsing-topics=()',
