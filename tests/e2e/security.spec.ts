@@ -29,7 +29,10 @@ test.describe('HTTP security headers (from generated _headers)', () => {
       } else {
         expect(csp).toContain("connect-src 'none'");
       }
-      if (SENSITIVE_PAGES.includes(path)) expect(h['cache-control']).toBe('no-store');
+      // Exactly one Cache-Control value, always no-transform (blocks CDN script injection).
+      expect(h['cache-control']).toContain('no-transform');
+      if (SENSITIVE_PAGES.includes(path)) expect(h['cache-control']).toBe('no-store, no-transform');
+      else expect(h['cache-control']).toBe('public, max-age=0, must-revalidate, no-transform');
     });
   }
 
@@ -38,7 +41,7 @@ test.describe('HTTP security headers (from generated _headers)', () => {
     const src = await page.locator('script[type="module"][src]').first().getAttribute('src');
     expect(src).toMatch(/^\/_astro\//);
     const res = await request.get(src!);
-    expect(res.headers()['cache-control']).toContain('immutable');
+    expect(res.headers()['cache-control']).toBe('public, max-age=31536000, immutable, no-transform');
     expect(res.headers()['x-content-type-options']).toBe('nosniff');
   });
 });

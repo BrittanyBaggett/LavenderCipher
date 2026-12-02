@@ -146,9 +146,19 @@ export const COMMON_HEADERS = {
   ].join(', '),
 };
 
+/**
+ * Caching. Every response includes `no-transform`, which tells Cloudflare (and
+ * any other intermediary) not to modify it. In particular, Cloudflare doesn't
+ * auto-inject its Web Analytics / RUM beacon (enabled by default on free
+ * zones) into responses marked no-transform. Our optional analytics uses an
+ * explicit script tag instead (see BaseLayout), never injection.
+ */
+export const DEFAULT_CACHE_CONTROL = 'public, max-age=0, must-revalidate, no-transform';
+export const ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable, no-transform';
+
 /** Headers for HTML documents that may contain passwords in memory. */
 export const SENSITIVE_PAGE_HEADERS = {
-  'Cache-Control': 'no-store',
+  'Cache-Control': 'no-store, no-transform',
 };
 
 /**
@@ -170,9 +180,11 @@ export function buildHeadersFile(pages, opts = {}) {
     '/*',
     ...Object.entries(COMMON_HEADERS).map(([k, v]) => `  ${k}: ${v}`),
     `  Content-Security-Policy: ${defaultCsp}`,
+    `  Cache-Control: ${DEFAULT_CACHE_CONTROL}`,
     '',
     '/_astro/*',
-    '  Cache-Control: public, max-age=31536000, immutable',
+    '  ! Cache-Control',
+    `  Cache-Control: ${ASSET_CACHE_CONTROL}`,
     '',
   ];
 
@@ -185,7 +197,10 @@ export function buildHeadersFile(pages, opts = {}) {
         lines.push(`  Content-Security-Policy: ${csp}`);
       }
       if (sensitive) {
-        for (const [k, v] of Object.entries(SENSITIVE_PAGE_HEADERS)) lines.push(`  ${k}: ${v}`);
+        for (const [k, v] of Object.entries(SENSITIVE_PAGE_HEADERS)) {
+          lines.push(`  ! ${k}`);
+          lines.push(`  ${k}: ${v}`);
+        }
       }
       lines.push('');
     }

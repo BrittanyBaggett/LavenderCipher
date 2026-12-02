@@ -200,7 +200,9 @@ describe('security posture', () => {
       const kind = kindOf(p) as 'sensitive' | 'breach' | 'content' | 'article';
       expect(h['Content-Security-Policy'], p.route).toBe(buildCsp(kind));
       expect(h['Strict-Transport-Security']).toBeTruthy();
-      if (kind === 'sensitive' || kind === 'breach') expect(h['Cache-Control'], p.route).toBe('no-store');
+      // Every HTML response is no-transform, so Cloudflare can't inject scripts into it.
+      expect(h['Cache-Control'], p.route).toContain('no-transform');
+      if (kind === 'sensitive' || kind === 'breach') expect(h['Cache-Control'], p.route).toBe('no-store, no-transform');
     }
   });
 

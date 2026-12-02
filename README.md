@@ -150,7 +150,7 @@ First-time e2e setup: `npx playwright install chromium`.
 | Unbiased class requirement | Whole-password rejection sampling, not insert-and-shuffle |
 | Breach check | SHA-1 via `crypto.subtle`, 5-char prefix only, `Add-Padding: true`, `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `cache: 'no-store'`, 10 s timeout, explicit user action only |
 | CSP | `default-src 'none'`; `script-src 'self'`; `style-src 'self'`; `connect-src 'none'` (breach page: HIBP only); `frame-ancestors 'none'`; `require-trusted-types-for 'script'`; no inline scripts or styles anywhere (enforced by build test) |
-| Headers | HSTS (2y, preload), nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP/CORP, `Permissions-Policy` (everything off except `clipboard-write=(self)`), `Cache-Control: no-store` on password pages |
+| Headers | HSTS (2y, preload), nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP/CORP, `Permissions-Policy` (everything off except `clipboard-write=(self)`), `Cache-Control: no-store` on password pages, and `no-transform` on every response so the CDN can't inject or rewrite anything |
 | No persistence | No cookies, localStorage, sessionStorage, IndexedDB, URL params or history writes (source scan + browser test); fields wiped on `pagehide` |
 | Input hardening | No `<form>`; `autocomplete="off"`, `spellcheck="false"`, autocorrect and autocapitalize off, password-manager ignore hints |
 | XSS hardening | All runtime text via `textContent`; `innerHTML`, `eval` and similar banned by test; Trusted Types enforced |
@@ -205,7 +205,7 @@ Pages project → **Custom domains** → add `lavendercipher.com` (and `www.lave
 ### 4. Cloudflare settings to review
 
 - **SSL/TLS:** Full (strict). Enable **Always Use HTTPS**.
-- **Web Analytics automatic setup: leave OFF.** Automatic injection would add a beacon script to every page, including tool pages. The CSP would block it there, causing console errors. Use the opt-in config below instead.
+- **Web Analytics / Real User Measurements:** free zones get Cloudflare's RUM beacon injected automatically, and the dashboard doesn't always offer a switch to turn it off. The site sends `Cache-Control: …, no-transform` on every response, which Cloudflare honors by not injecting. Also turn off Web Analytics in the Pages project (**Metrics** tab) if it's on. If you want analytics, use the opt-in config below, which never loads on password pages.
 - **Rocket Loader, Email Obfuscation, Zaraz and other HTML-rewriting features: OFF.** They inject inline scripts that the CSP blocks.
 - **Bot Fight Mode / challenge pages** may inject scripts on challenged requests. Test after enabling.
 
@@ -217,7 +217,7 @@ After deploying:
 curl.exe -sI https://lavendercipher.com/password-breach-checker/
 ```
 
-Confirm `content-security-policy` contains `connect-src https://api.pwnedpasswords.com` (and only one policy), and that `/password-strength-checker/` has `connect-src 'none'` and `cache-control: no-store`. Then check https://securityheaders.com and https://observatory.mozilla.org.
+Confirm `content-security-policy` contains `connect-src https://api.pwnedpasswords.com` (and only one policy), and that `/password-strength-checker/` has `connect-src 'none'` and `cache-control: no-store, no-transform`. Then check https://securityheaders.com and https://observatory.mozilla.org.
 
 ### 6. HSTS preload (optional, long-term commitment)
 

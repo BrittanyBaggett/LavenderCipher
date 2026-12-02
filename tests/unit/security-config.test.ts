@@ -45,8 +45,10 @@ describe('_headers generation', () => {
     expect(headersFor(rules, '/password-breach-checker/')['Content-Security-Policy']).toBe(buildCsp('breach'));
     expect(headersFor(rules, '/password-breach-checker')['Content-Security-Policy']).toBe(buildCsp('breach'));
     expect(headersFor(rules, '/about/')['Content-Security-Policy']).toBe(buildCsp('content'));
-    expect(headersFor(rules, '/')['Cache-Control']).toBe('no-store');
-    expect(headersFor(rules, '/about/')['Cache-Control']).toBeUndefined();
+    expect(headersFor(rules, '/')['Cache-Control']).toBe('no-store, no-transform');
+    expect(headersFor(rules, '/password-breach-checker')['Cache-Control']).toBe('no-store, no-transform');
+    expect(headersFor(rules, '/about/')['Cache-Control']).toBe('public, max-age=0, must-revalidate, no-transform');
+    expect(headersFor(rules, '/_astro/app.js')['Cache-Control']).toBe('public, max-age=31536000, immutable, no-transform');
   });
 
   it('uses a single /learn/* rule when ads are enabled', () => {
