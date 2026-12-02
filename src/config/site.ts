@@ -32,6 +32,8 @@ export const SITE = {
   siteVerification: {
     bing: 'E370A41F15E410D83991A91625FA6BD8', // <meta name="msvalidate.01">
     google: '', // <meta name="google-site-verification">, if you ever use the meta-tag method
+    /** AdSense ownership check. A meta tag only: loads no ad script. */
+    adsense: 'ca-pub-4574249324540106', // <meta name="google-adsense-account">
   },
   /** CC BY 3.0 US attribution for the EFF wordlist (required by its license). */
   wordlistAttribution: {
@@ -44,8 +46,9 @@ export const SITE = {
 export const MONETIZATION = {
   ads: {
     /** Google AdSense. Only ever rendered on non-sensitive (educational) pages. */
+    /** Stays false until AdSense approves the site and slot IDs are added below. */
     enabled: false,
-    adsenseClientId: '', // e.g. "ca-pub-0000000000000000"
+    adsenseClientId: 'ca-pub-4574249324540106',
     /** Ad slot IDs by placement name, from your AdSense account. */
     slots: {
       'article-inline': '',

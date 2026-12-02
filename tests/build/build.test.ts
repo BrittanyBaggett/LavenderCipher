@@ -139,6 +139,17 @@ describe('SEO', () => {
     }
   });
 
+  it('verifies AdSense with a meta tag and ads.txt, never the ad script, while ads are off', () => {
+    const home = pages.find((p) => p.route === '/')!;
+    expect(home.doc.querySelector('meta[name="google-adsense-account"]')?.getAttribute('content')).toBe(
+      'ca-pub-4574249324540106',
+    );
+    for (const p of pages) expect(p.html, p.route).not.toContain('adsbygoogle.js');
+    expect(readFileSync(join(DIST, 'ads.txt'), 'utf8').trim()).toBe(
+      'google.com, pub-4574249324540106, DIRECT, f08c47fec0942fa0',
+    );
+  });
+
   it('has robots.txt pointing to the sitemap', () => {
     const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
     expect(robots).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);
