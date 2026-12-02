@@ -6,7 +6,6 @@ import ToolCard from '../components/ToolCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
-import Logo from '../components/Logo.astro';
 import { SITE, TOOLS } from '../config/site';
 import { faqJsonLd, websiteJsonLd } from '../lib/seo';
 import { readingTime } from '../lib/readingTime';
@@ -198,7 +197,6 @@ const faq = [
 
   <section class="section section--tight">
     <div class="container cta">
-      <Logo showWordmark={false} size={48} />
       <h2>Ready for a stronger password?</h2>
       <p>It takes less than a second, and it never leaves your device.</p>
       <div class="cta__actions">
@@ -391,7 +389,7 @@ const faq = [
     background: radial-gradient(80% 120% at 50% 0%, rgb(180 154 245 / 0.1), transparent 70%), var(--surface);
   }
   .cta h2 {
-    margin: var(--space-4) 0 var(--space-2);
+    margin: 0 0 var(--space-2);
   }
   .cta p {
     color: var(--text-muted);

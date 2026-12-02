@@ -21,8 +21,8 @@ export const SITE = {
     name: 'LavenderCipher',
     type: 'individual',
     country: 'United States',
-    /** e.g. "the State of Oregon". Placeholder until the operator confirms. */
-    governingLaw: '[STATE — confirm before launch]',
+    /** Used in the Terms of Use governing-law clause. */
+    governingLaw: 'the State of Washington',
   },
   legalLastUpdated: '2026-12-01',
   /** CC BY 3.0 US attribution for the EFF wordlist (required by its license). */

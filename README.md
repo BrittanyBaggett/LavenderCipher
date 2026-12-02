@@ -274,13 +274,13 @@ Rebuild after any change. `_headers` and the meta CSP update automatically, and 
 - **Estimator size.** ≈680 KB brotli loaded lazily on tool pages. A future optimization could ship trimmed dictionaries (for example, the top 20k surnames) built at compile time.
 - **Header emulation.** `scripts/serve.mjs` emulates the Cloudflare `_headers` behavior the site relies on (splats, `!` detach). Always verify live headers after the first deploy.
 - **Supply chain.** Dependencies come from npm. Keep them updated (`npm audit`), and review `package-lock.json` changes. The EFF wordlist is checksum-pinned.
-- **Legal pages are drafts** and must be reviewed by an attorney (see `VERIFY.md`).
+- **Legal pages** have been reviewed (governing law: Washington). Have them reviewed again after any material change, such as enabling ads or analytics.
 
 ---
 
 ## Pre-launch checklist
 
-Run `npm run verify:list` and work through `VERIFY.md`. It lists every flagged claim plus the standing items: legal review, governing-law state, reference URL checks, live header verification, `security.txt` renewal, and the AdSense consent requirement.
+Run `npm run verify:list` and work through `VERIFY.md`. It lists every flagged claim plus the standing items: reference URL checks, live header verification, `security.txt` renewal, and the AdSense consent requirement.
 
 ---
 

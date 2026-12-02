@@ -33,9 +33,7 @@ const og = `<!doctype html><html><head><style>${base}
   body { width: 1200px; height: 630px; overflow: hidden; font-family: Inter; color: #F7F4FC;
     background: radial-gradient(60% 80% at 78% 30%, rgba(180,154,245,.22), transparent 70%), #0D0D12; }
   .wrap { position: absolute; inset: 0; padding: 84px 92px; display: flex; flex-direction: column; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 22px; }
-  .brand svg { width: 84px; height: 84px; }
-  .word { font-family: Fraunces; font-size: 52px; font-weight: 600; letter-spacing: -0.01em; }
+  .word { font-family: Fraunces; font-size: 56px; font-weight: 600; letter-spacing: -0.01em; }
   .word span { color: #B49AF5; font-weight: 420; }
   h1 { font-family: Fraunces; font-weight: 560; font-size: 78px; line-height: 1.04; letter-spacing: -0.025em; }
   h1 em { color: #B49AF5; font-weight: 460; }
@@ -44,7 +42,7 @@ const og = `<!doctype html><html><head><style>${base}
     font-size: 24px; color: #DCCBF9; font-weight: 500; }
   .frame { position: absolute; inset: 28px; border: 1.5px solid rgba(220,203,249,.1); border-radius: 36px; }
 </style></head><body><div class="frame"></div><div class="wrap">
-  <div class="brand">${LOGO}<div class="word">Lavender<span>Cipher</span></div></div>
+  <div class="word">Lavender<span>Cipher</span></div>
   <h1>Stronger passwords.<br><em>Smarter security.</em></h1>
   <div class="chips"><div class="chip">Strength checker</div><div class="chip">Password &amp; passphrase generators</div><div class="chip">Breach checker</div><div class="chip">100% in your browser</div></div>
 </div></body></html>`;

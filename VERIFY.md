@@ -74,8 +74,8 @@ In `npm run dev`, flagged claims are highlighted on the page. They render as nor
 
 ## Standing checklist
 
-- [ ] Have a qualified attorney review `/privacy/`, `/terms/` and `/affiliate-disclosure/`.
-- [ ] Set `SITE.operator.governingLaw` (your state) in `src/config/site.ts` and confirm the operator name.
+- [x] Legal review of `/privacy/`, `/terms/` and `/affiliate-disclosure/` (done; re-review after material changes).
+- [x] Governing law set to Washington in `src/config/site.ts`.
 - [ ] Confirm every reference URL in `src/content/learn/*.md` still resolves and supports the claim it is cited for.
 - [ ] Confirm current NIST SP 800-63B-4 wording for every statement attributed to NIST.
 - [ ] After the first Cloudflare Pages deploy, verify live response headers (see README → Verifying security headers).
