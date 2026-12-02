@@ -1,0 +1,253 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+import { RATING_THRESHOLDS } from '../lib/strength/analyze';
+import { ATTACK_SCENARIOS } from '../lib/strength/crackTime';
+import { SYMBOLS, AMBIGUOUS } from '../lib/generators/charsets';
+import { buildCsp } from '../config/security.mjs';
+import { SITE } from '../config/site';
+
+const cspStrict = buildCsp('sensitive');
+const cspBreach = buildCsp('breach');
+---
+
+<InfoLayout
+  title="Security & Methodology"
+  metaTitle="Security & Methodology: How LavenderCipher Works"
+  description="Exactly how LavenderCipher generates passwords, estimates strength, checks breaches with k-anonymity, and protects your privacy, including known limitations."
+  eyebrow="Transparency"
+  lead="How every tool works, what we do to protect you, and the limitations you should know about. If something here is unclear or wrong, please tell us."
+  updated={SITE.legalLastUpdated}
+>
+  <h2 id="principles">Our principles</h2>
+  <ul>
+    <li><strong>Local first.</strong> Password generation and strength analysis run entirely in your browser, using code bundled into this website.</li>
+    <li><strong>Nothing to leak.</strong> We have no accounts, no database and no server-side code. We never collect, store, log or transmit passwords.</li>
+    <li><strong>No third parties where passwords are handled.</strong> Tool pages load no analytics, advertising or external scripts, enforced by the browser through a strict Content Security Policy.</li>
+    <li><strong>Explicit consent for network use.</strong> The breach checker is the only feature that contacts another service, only when you press its button, and it never sends your password.</li>
+    <li><strong>Honest claims.</strong> We explain estimates as estimates and document what we can’t protect against.</li>
+  </ul>
+
+  <h2 id="randomness">Randomness</h2>
+  <p>
+    All security-sensitive random choices use the browser’s cryptographically secure pseudorandom number generator,
+    <code>crypto.getRandomValues()</code> from the Web Crypto API. <code>Math.random()</code> is never used, and an
+    automated test fails the build if it appears anywhere in the source code.
+  </p>
+  <p>
+    To turn random 32-bit values into a choice among <em>n</em> options without bias, we use <strong>rejection
+    sampling</strong>: values at or above the largest multiple of <em>n</em> below 2<sup>32</sup> are discarded, and the
+    remainder is taken modulo <em>n</em>. This avoids the subtle “modulo bias” that makes some characters more likely than
+    others. A statistical (chi-square) test in our test suite checks the output distribution.
+  </p>
+
+  <h2 id="generators">Password generators</h2>
+  <h3>Random password generator</h3>
+  <p>
+    Each character is chosen independently and uniformly from the selected character sets: uppercase A–Z, lowercase a–z,
+    digits 0–9, and these {SYMBOLS.length} symbols: <code>{SYMBOLS}</code>. Quotes, backslash, backtick and space are left out
+    because some systems handle them poorly. “Exclude look-alikes” removes <code>{AMBIGUOUS}</code>. Length ranges from 8
+    to 128 characters, with a default of 20.
+  </p>
+  <p>
+    When “at least one of each type” is selected, we generate complete passwords and discard any that don’t meet the
+    requirement. This keeps every valid password equally likely. The common shortcut of inserting one character from each
+    set and shuffling biases the result.
+  </p>
+  <p>
+    <strong>Entropy</strong> is calculated exactly: <em>L × log₂(N)</em> bits for length <em>L</em> and pool size
+    <em>N</em>, or, when every type is required, log₂ of the exact number of qualifying passwords (computed by
+    inclusion–exclusion with arbitrary-precision integers).
+  </p>
+
+  <h3>Passphrase generator</h3>
+  <p>
+    Words are chosen uniformly at random from the <a href={SITE.wordlistAttribution.url} rel="noopener">EFF Large Wordlist</a>
+    (7,776 words, ≈ 12.925 bits per word), bundled unmodified with the site and verified by a pinned checksum in our tests.
+    Entropy is <em>words × log₂(7,776)</em>, plus log₂ of the possibilities for each optional random extra: which word is
+    uppercased (log₂ <em>w</em>), a random two-digit number in a random position (log₂ 100 + log₂ <em>w</em>), and a random
+    symbol from 12 in a random position (log₂ 12 + log₂ <em>w</em>). The separator and Title Case are fixed choices and add
+    nothing.
+  </p>
+  <p class="small">{SITE.wordlistAttribution.text}</p>
+
+  <h3>Memorable password generator</h3>
+  <p>
+    Each suggestion combines four random EFF words (three if you provide inspiration), a random two-digit number and a random
+    symbol attached to random words, random per-word capitalization, and either a random separator (one of 8) or
+    CamelCase. Our displayed entropy counts the words, number, symbol, their positions and per-word capitalization. It
+    deliberately does <em>not</em> count the style choice, so the figure is conservative.
+  </p>
+  <p>
+    Your optional inspiration word is reduced to letters and numbers, limited to 24 characters, and counted as
+    <strong>zero bits</strong> of entropy. It is also passed to the strength estimator as known information, so ratings
+    assume an attacker might know it. Every suggestion is analyzed by the pattern-aware estimator, and candidates rated below
+    “Strong” are discarded and regenerated. This filtering removes a tiny, weak fraction of outputs, so the true entropy is
+    marginally below the displayed figure.
+  </p>
+
+  <h2 id="strength-estimation">Strength estimation</h2>
+  <p>
+    Strength is estimated with <a href="https://github.com/zxcvbn-ts/zxcvbn" rel="noopener">zxcvbn-ts</a> (MIT license), a
+    maintained TypeScript implementation of Dropbox’s zxcvbn, described in the peer-reviewed USENIX Security 2016 paper
+    “zxcvbn: Low-Budget Password Strength Estimation.” We bundle its English and common dictionaries locally (common
+    passwords, English words, first names, surnames, Wikipedia terms, and diceware words) and its keyboard layouts. Its
+    optional network-based breach matcher is <strong>not</strong> used.
+  </p>
+  <p>
+    zxcvbn finds the most likely way an attacker would arrive at your password: matching dictionary words (including
+    reversed and look-alike-substituted variants), keyboard patterns, repeats, sequences, dates and years. It estimates the
+    number of guesses needed. LavenderCipher then:
+  </p>
+  <ul>
+    <li>
+      Maps the guess estimate to a rating: Very Weak (&lt; 10<sup>{RATING_THRESHOLDS[0]}</sup>), Weak (&lt; 10<sup>{RATING_THRESHOLDS[1]}</sup>),
+      Moderate (&lt; 10<sup>{RATING_THRESHOLDS[2]}</sup>), Strong (&lt; 10<sup>{RATING_THRESHOLDS[3]}</sup>) and Very Strong
+      (≥ 10<sup>{RATING_THRESHOLDS[3]}</sup>). These are stricter than zxcvbn’s built-in score, whose top band begins at
+      10<sup>10</sup> guesses, which a GPU could exhaust in a fraction of a second against a fast hash.
+    </li>
+    <li>Caps passwords shorter than 8 characters at “Weak.”</li>
+    <li>Adds checks for numbers-only passwords, the predictable “word + digits + symbol” structure, and leading or trailing spaces.</li>
+    <li>Turns each match into a plain-language explanation and recommendation. Ordinary words inside an already-strong passphrase aren’t reported as weaknesses.</li>
+  </ul>
+
+  <h3>Crack-time scenarios</h3>
+  <p>Each crack time is the estimated number of guesses divided by an attack rate:</p>
+  <table>
+    <thead><tr><th>Scenario</th><th>Rate</th><th>Represents</th></tr></thead>
+    <tbody>
+      {
+        ATTACK_SCENARIOS.map((s) => (
+          <tr>
+            <td>{s.label}</td>
+            <td>{s.rateLabel}</td>
+            <td>{s.description}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>
+    <strong>These are illustrations, not guarantees.</strong> Real-world speeds vary with hardware, the hashing algorithm
+    and its settings, and attacker strategy. The estimates assume the attacker must guess. A password that has been
+    leaked, phished or captured by malware can be used immediately. <span
+      class="verify"
+      data-verify="The 1e11 guesses/sec fast-hash rate is an order-of-magnitude figure for one current high-end GPU on MD5/NTLM; confirm against recent hashcat benchmarks and adjust if needed."
+      >The fast-hash rate approximates a single current high-end GPU attacking an unsalted fast hash; large cracking rigs can be considerably faster.</span
+    >
+  </p>
+
+  <h2 id="breach-checking">Breach checking</h2>
+  <p>
+    The <a href="/password-breach-checker/">Password Breach Checker</a> uses the Have I Been Pwned (HIBP) Pwned Passwords
+    range API and its k-anonymity model:
+  </p>
+  <ol>
+    <li>Your browser computes the SHA-1 hash of the password with <code>crypto.subtle.digest</code>.</li>
+    <li>Only the first 5 hexadecimal characters of the 40-character hash are sent, in a <code>GET</code> request to <code>https://api.pwnedpasswords.com/range/XXXXX</code>.</li>
+    <li>The request includes <code>Add-Padding: true</code>, so HIBP pads the response with random entries (count 0) that hide its true size. The request carries no cookies and no referrer, isn’t cached, and times out after 10 seconds.</li>
+    <li>HIBP returns all matching hash suffixes and their occurrence counts. Your browser compares them with the remaining 35 characters of your hash locally. Padding entries are ignored.</li>
+  </ol>
+  <p>
+    The check runs <strong>only when you press the button</strong> (or Enter), never while typing. The plaintext password
+    and full hash never leave your device. HIBP and its CDN can see the 5-character prefix, your IP address and standard
+    browser headers. A result of “not found” does not mean a password is safe: many breaches are never made public.
+  </p>
+
+  <h2 id="controls">Security controls</h2>
+  <h3>Content Security Policy</h3>
+  <p>Every page is served with a restrictive Content Security Policy (as an HTTP header and a matching meta tag). On tool pages:</p>
+  <pre class="code-block"><code>{cspStrict}</code></pre>
+  <p>
+    That means no inline scripts, no external scripts, no external styles or fonts, and <code>connect-src 'none'</code>:
+    the browser itself refuses any network request the page might try to make. Trusted Types are required, which blocks
+    the DOM APIs most often abused for cross-site scripting. Our code never uses <code>innerHTML</code>, and a test
+    enforces this. The breach checker differs in exactly one directive:
+  </p>
+  <pre class="code-block"><code>connect-src {cspBreach.match(/connect-src ([^;]+)/)?.[1]}</code></pre>
+
+  <h3>HTTP security headers</h3>
+  <ul>
+    <li><code>Strict-Transport-Security</code> (HTTPS only, two years, preload-ready)</li>
+    <li><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code> and <code>frame-ancestors 'none'</code> (no framing, preventing clickjacking)</li>
+    <li><code>Referrer-Policy: no-referrer</code></li>
+    <li><code>Cross-Origin-Opener-Policy</code> and <code>Cross-Origin-Resource-Policy: same-origin</code></li>
+    <li><code>Permissions-Policy</code> disabling camera, microphone, location, payments, USB, sensors and other features we don’t use (clipboard writing is allowed only for copy buttons)</li>
+    <li><code>Cache-Control: no-store</code> on pages that handle passwords</li>
+  </ul>
+
+  <h3>Handling of password values</h3>
+  <ul>
+    <li>Password fields aren’t inside forms, so nothing can be submitted. They have spell-check, autocorrect and autocapitalize turned off, because some browsers’ enhanced spell-check sends text to a cloud service. They also ask password managers not to save them.</li>
+    <li>Values are never written to cookies, <code>localStorage</code>, <code>sessionStorage</code>, IndexedDB, the URL or browser history. Tests scan the source code for these APIs and verify in a real browser that nothing is stored.</li>
+    <li>Fields and generated passwords are cleared when you navigate away or the page is hidden in the back/forward cache.</li>
+    <li>Tool code never writes to the console, so values can’t end up in logs or error reports.</li>
+    <li>All dependencies, fonts and wordlists are bundled and served from our own domain. Nothing is loaded from a CDN.</li>
+  </ul>
+
+  <h3>Automated tests</h3>
+  <p>
+    Our test suite (unit tests plus browser tests with Playwright) verifies, among other things, that typed and generated
+    passwords never appear in any network request, header or body; that tool pages make no network requests at all; that
+    the breach checker sends only a 5-character prefix and only on request; that nothing is written to storage, cookies or
+    the URL; that generators are unbiased and respect every option; that security headers and the CSP are present; and that
+    pages pass automated accessibility checks.
+  </p>
+
+  <h2 id="ads">Advertising and analytics</h2>
+  <p>
+    LavenderCipher currently runs <strong>no advertising and no analytics</strong>. If we add them in the future, they will
+    be limited to educational pages. They will <strong>never</strong> load on pages where you type or generate passwords, and
+    the Content Security Policy on those pages would block them even if loaded by mistake. Any change will be reflected in
+    our <a href="/privacy/">Privacy Policy</a>.
+  </p>
+
+  <h2 id="limitations">Known limitations</h2>
+  <ul>
+    <li><strong>Your device must be trustworthy.</strong> Malware, malicious browser extensions or someone watching your screen can see what you type on any website. No website can prevent this.</li>
+    <li><strong>Memory can’t be securely wiped from JavaScript.</strong> We clear fields and drop references, but browsers may keep copies of strings in memory until they’re overwritten.</li>
+    <li><strong>The clipboard is shared.</strong> Copied passwords stay on your clipboard (and in any clipboard history or sync feature) until replaced. We don’t clear it automatically because that could erase something else you copied.</li>
+    <li><strong>Strength estimates are models.</strong> They can’t know about targeted information (for example, that a word is your pet’s name), or recognize every phrase, quote or language.</li>
+    <li><strong>Breach data is incomplete.</strong> “Not found” isn’t proof of safety.</li>
+    <li><strong>English-centric dictionaries.</strong> Words from other languages may be underestimated as random characters.</li>
+    <li><strong>You trust the code we serve.</strong> As with any website, you rely on us and our host to deliver unmodified code. Our source and methodology are documented so the claims here can be checked.</li>
+  </ul>
+
+  <h2 id="dependencies">Open-source components</h2>
+  <ul>
+    <li><a href="https://github.com/zxcvbn-ts/zxcvbn" rel="noopener">zxcvbn-ts</a>: strength estimation (MIT)</li>
+    <li><a href={SITE.wordlistAttribution.url} rel="noopener">EFF Large Wordlist</a>: passphrase words (<a href={SITE.wordlistAttribution.licenseUrl} rel="noopener license">CC BY 3.0 US</a>)</li>
+    <li><a href="https://astro.build" rel="noopener">Astro</a>: static site framework (MIT)</li>
+    <li>Fonts: Inter, Fraunces and JetBrains Mono, self-hosted (SIL Open Font License)</li>
+    <li>Breach data: <a href="https://haveibeenpwned.com/Passwords" rel="noopener">Have I Been Pwned</a> Pwned Passwords</li>
+  </ul>
+
+  <h2 id="report">Reporting a security issue</h2>
+  <p>
+    If you believe you’ve found a security or privacy problem, please email <a href="/contact/">our contact address</a>
+    with “Security” in the subject line. Our <a href="/.well-known/security.txt">security.txt</a> has details.
+    <strong>Please never send us a real password.</strong>
+  </p>
+</InfoLayout>
+
+<style>
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-4);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .code-block code {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .small {
+    font-size: 0.9rem;
+    color: var(--text-subtle);
+  }
+</style>

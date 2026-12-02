@@ -1,0 +1,76 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  readingTime?: number;
+  category?: string;
+}
+const { href, title, description, readingTime, category } = Astro.props;
+---
+
+<a href={href} class="card card--interactive article-card">
+  <span class="article-card__meta">
+    {category && <span>{category}</span>}
+    {readingTime && <span>{readingTime} min read</span>}
+  </span>
+  <h3 class="article-card__title">{title}</h3>
+  <p>{description}</p>
+  <span class="article-card__cta">Read article <Icon name="arrow-right" /></span>
+</a>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+  }
+  .article-card__meta {
+    display: flex;
+    gap: var(--space-3);
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .article-card__meta span + span {
+    color: var(--text-subtle);
+  }
+  .article-card__title {
+    font-family: var(--font-display);
+    font-weight: 560;
+    font-size: 1.3rem;
+    line-height: 1.25;
+    margin: var(--space-1) 0 0;
+    color: var(--text);
+  }
+  p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+    flex: 1;
+  }
+  .article-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: var(--space-3);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .article-card__cta :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--dur) var(--ease);
+  }
+  .article-card:hover .article-card__cta :global(svg) {
+    transform: translateX(3px);
+  }
+</style>

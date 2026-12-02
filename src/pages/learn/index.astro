@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { readingTime } from '../../lib/readingTime';
+import { SITE } from '../../config/site';
+
+const articles = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['Basics', 'How attacks work', 'Tools & habits', 'Myths'] as const;
+const intro = {
+  Basics: 'Start here: what makes a password strong, and how to measure it.',
+  'How attacks work': 'Understand the threats so the advice makes sense.',
+  'Tools & habits': 'The tools and routines that protect you day to day.',
+  Myths: 'Popular advice that doesn’t hold up.',
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Password Security Learning Center',
+  url: new URL('/learn/', SITE.url).href,
+  hasPart: articles.map((a) => ({
+    '@type': 'Article',
+    headline: a.data.title,
+    url: new URL(`/learn/${a.id}/`, SITE.url).href,
+  })),
+};
+---
+
+<BaseLayout
+  title="Password Security Learning Center"
+  description="Plain-language guides to password security: strong passwords, passphrases, entropy, how cracking works, password managers, MFA and common myths."
+  kind="article"
+  breadcrumbs={[{ name: 'Learning Center', href: '/learn/' }]}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Learning Center"
+    title="Password security, explained clearly"
+    lead="Practical, research-backed guides for everyone, from your first strong password to how attackers really crack them."
+    breadcrumbs={[{ name: 'Learning Center', href: '/learn/' }]}
+  />
+
+  {
+    categories.map((cat) => {
+      const items = articles.filter((a) => a.data.category === cat);
+      if (!items.length) return null;
+      return (
+        <section class="section section--tight" aria-labelledby={`cat-${cat.replace(/\W+/g, '-')}`}>
+          <div class="container">
+            <div class="section-header">
+              <h2 id={`cat-${cat.replace(/\W+/g, '-')}`}>{cat}</h2>
+              <p>{intro[cat]}</p>
+            </div>
+            <div class="grid grid--3">
+              {items.map((a) => (
+                <ArticleCard
+                  href={`/learn/${a.id}/`}
+                  title={a.data.title}
+                  description={a.data.description}
+                  readingTime={readingTime(a.body ?? '')}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+</BaseLayout>

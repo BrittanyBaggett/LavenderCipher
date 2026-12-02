@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/ui/icons';
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  icon: IconName;
+  headingLevel?: 'h2' | 'h3';
+}
+const { href, title, description, icon, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<a href={href} class="card card--interactive tool-card">
+  <span class="tool-card__icon"><Icon name={icon} /></span>
+  <Heading class="tool-card__title">{title}</Heading>
+  <p>{description}</p>
+  <span class="tool-card__cta">Open tool <Icon name="arrow-right" /></span>
+</a>
+
+<style>
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+  }
+  .tool-card__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgb(180 154 245 / 0.1);
+    border: 1px solid rgb(180 154 245 / 0.25);
+    color: var(--accent-strong);
+    margin-bottom: var(--space-2);
+  }
+  .tool-card__icon :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .tool-card__title {
+    font-family: var(--font-sans);
+    font-size: 1.1rem;
+    font-weight: 650;
+    margin: 0;
+    color: var(--text);
+  }
+  p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    margin: 0;
+    flex: 1;
+  }
+  .tool-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: var(--space-3);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .tool-card__cta :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--dur) var(--ease);
+  }
+  .tool-card:hover .tool-card__cta :global(svg) {
+    transform: translateX(3px);
+  }
+</style>

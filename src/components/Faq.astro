@@ -1,0 +1,28 @@
+---
+/**
+ * Accessible FAQ (native <details>). Answers are plain text or trusted,
+ * author-written HTML (never user input). Use `faqJsonLd` to emit FAQPage
+ * structured data from the same items.
+ */
+export interface FaqItem {
+  q: string;
+  /** Author-written HTML. */
+  a: string;
+}
+interface Props {
+  items: FaqItem[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((item) => (
+      <details>
+        <summary>{item.q}</summary>
+        <div class="faq__answer" set:html={item.a} />
+      </details>
+    ))
+  }
+</div>

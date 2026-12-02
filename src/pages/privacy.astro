@@ -1,0 +1,151 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+import { SITE, MONETIZATION, ANALYTICS } from '../config/site';
+
+const adsOn = MONETIZATION.ads.enabled;
+const analyticsOn = Boolean(ANALYTICS.cloudflareBeaconToken);
+---
+
+<InfoLayout
+  title="Privacy Policy"
+  description="LavenderCipher’s privacy policy: we don’t collect, store or transmit your passwords, use no accounts or cookies, and keep tool pages free of trackers."
+  eyebrow="Legal"
+  lead="The short version: your passwords never leave your device, we don’t have accounts or cookies, and tool pages have no trackers."
+  updated={SITE.legalLastUpdated}
+  legalDraft
+>
+  <h2>Summary</h2>
+  <ul>
+    <li><strong>We never collect your passwords.</strong> Strength analysis and password generation run entirely in your browser. Passwords are never sent to us or anyone else.</li>
+    <li><strong>The breach checker shares only a 5-character hash prefix</strong> with Have I Been Pwned, and only when you press the button.</li>
+    <li><strong>No accounts, no cookies, no browser storage</strong> of any kind for your passwords or tool settings.</li>
+    <li><strong>{adsOn || analyticsOn ? 'Limited third parties on educational pages only.' : 'No analytics or advertising.'}</strong> Pages that handle passwords never load third-party scripts.</li>
+  </ul>
+
+  <h2>Who we are</h2>
+  <p>
+    {SITE.name} ({SITE.url}) is operated by an individual based in the {SITE.operator.country}. You can reach us at our
+    <a href="/contact/">contact page</a>. In this policy, “we,” “us” and “our” refer to the operator of {SITE.name}.
+  </p>
+
+  <h2>Information we do not collect</h2>
+  <p>
+    We do not collect, store, log or transmit any password you type into or generate with our tools, nor any inspiration
+    word you enter. We do not ask for your name, email address or other personal information to use the site. There are no
+    user accounts.
+  </p>
+
+  <h2>Information processed when you visit</h2>
+  <h3>Hosting</h3>
+  <p>
+    The site is a static website hosted by Cloudflare, Inc. (Cloudflare Pages). Like virtually all web hosts, Cloudflare
+    processes technical information needed to deliver web pages and protect against abuse, such as your IP address, browser
+    user-agent, the page requested and the time of the request. This processing happens under <a
+      href="https://www.cloudflare.com/privacypolicy/"
+      rel="noopener">Cloudflare’s privacy policy</a
+    >. We don’t use this information to identify you. <span
+      class="verify"
+      data-verify="Confirm what request logs (if any) Cloudflare Pages retains and exposes to the site owner on the chosen plan, and how long."
+      >We do not receive request logs containing your IP address as part of normal operation.</span
+    > Page requests never contain your passwords.
+  </p>
+
+  <h3>Password Breach Checker</h3>
+  <p>
+    When you press “Check for breaches,” your browser computes a SHA-1 hash of the password locally and sends only the
+    first 5 characters of that hash to the Have I Been Pwned Pwned Passwords API (<code>api.pwnedpasswords.com</code>),
+    operated by Troy Hunt and delivered through Cloudflare. That service receives the 5-character prefix, your IP address
+    and standard browser headers. We send no cookies or referrer. The prefix is shared by hundreds of breached passwords and
+    can’t be used to determine your password. See <a href="https://haveibeenpwned.com/Privacy" rel="noopener">Have I Been
+    Pwned’s privacy policy</a> and our <a href="/security/#breach-checking">methodology</a>.
+  </p>
+
+  <h3>Analytics</h3>
+  {
+    analyticsOn ? (
+      <p>
+        On non-tool pages we use Cloudflare Web Analytics, a privacy-focused service that does not use cookies or track you
+        across sites, to count page views. It never runs on pages that handle passwords.
+      </p>
+    ) : (
+      <p>
+        We currently use no analytics. If we add privacy-friendly analytics in the future, it will never run on pages that
+        handle passwords, and we will update this policy first.
+      </p>
+    )
+  }
+
+  <h3>Advertising</h3>
+  {
+    adsOn ? (
+      <p>
+        Educational articles in our Learning Center may display ads served by Google AdSense. Google and its partners may use
+        cookies or similar technologies to serve and measure ads, which may be personalized based on your visits to this and
+        other websites. You can learn more and control personalized advertising at{' '}
+        <a href="https://policies.google.com/technologies/ads" rel="noopener">
+          Google’s advertising policies
+        </a>{' '}
+        and{' '}
+        <a href="https://adssettings.google.com" rel="noopener">
+          Ad Settings
+        </a>
+        . Ads never appear on, and ad scripts never load on, pages where you type or generate passwords.
+      </p>
+    ) : (
+      <p>
+        We currently show no advertising. We may in the future show ads on educational articles only, never on pages that
+        handle passwords. We will update this policy, and where required by law ask for your consent, before doing so.
+      </p>
+    )
+  }
+
+  <h3>Affiliate links</h3>
+  <p>
+    Some educational pages may contain affiliate links to products such as password managers. If you click one, the
+    destination site may set its own cookies to attribute the referral. We don’t receive personal information about you
+    from those sites. See our <a href="/affiliate-disclosure/">Affiliate Disclosure</a>.
+  </p>
+
+  <h3>Email</h3>
+  <p>
+    If you email us, we receive your email address and whatever you include in your message, and use them only to reply.
+    We keep correspondence only as long as needed. Please never send us a password.
+  </p>
+
+  <h2>Cookies and local storage</h2>
+  <p>
+    {SITE.name} does not set cookies and does not use your browser’s local storage, session storage or IndexedDB.
+    {adsOn && ' Third-party advertising on educational pages may use cookies as described above.'}
+  </p>
+
+  <h2>Children</h2>
+  <p>
+    The site is a general-audience educational resource and isn’t directed at children under 13. We don’t knowingly
+    collect personal information from children.
+  </p>
+
+  <h2>Your privacy rights</h2>
+  <p>
+    Because we don’t collect personal information through the tools and don’t sell or share personal information, there’s
+    generally nothing for us to access, correct or delete. Depending on where you live, including California and other U.S.
+    states with privacy laws, or the European Economic Area and United Kingdom, you may have rights to access, correct or
+    delete personal information and to opt out of its sale or sharing. To make a request about information we may hold (for
+    example, an email you sent us), contact us and we’ll respond within the time required by law. We do not sell personal
+    information.
+  </p>
+
+  <h2>Security</h2>
+  <p>
+    We protect the site with HTTPS, a strict Content Security Policy and other security headers, and design every tool so
+    passwords stay on your device. Read the details in <a href="/security/">Security &amp; Methodology</a>.
+  </p>
+
+  <h2>Changes to this policy</h2>
+  <p>
+    If we change how the site handles information, we’ll update this page and the “Last updated” date above. Material
+    changes, such as enabling advertising or analytics, will be made here before they take effect.
+  </p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy? <a href="/contact/">Contact us</a>.</p>
+</InfoLayout>

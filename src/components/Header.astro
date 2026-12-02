@@ -1,0 +1,259 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { TOOLS } from '../config/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+const generators = TOOLS.filter((t) => t.href.includes('generator'));
+const generatorActive = generators.some((g) => isActive(g.href));
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="site-header__brand" aria-label="LavenderCipher home">
+      <Logo />
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        <li>
+          <a href="/password-strength-checker/" aria-current={isActive('/password-strength-checker/') ? 'page' : undefined}>
+            Strength Checker
+          </a>
+        </li>
+        <li>
+          <details class="dropdown" data-dropdown>
+            <summary aria-current={generatorActive ? 'true' : undefined}>
+              Generators <Icon name="chevron-down" class="dropdown__chevron" />
+            </summary>
+            <ul class="dropdown__menu">
+              {
+                generators.map((g) => (
+                  <li>
+                    <a href={g.href} aria-current={isActive(g.href) ? 'page' : undefined}>
+                      <span class="dropdown__label">{g.label}</span>
+                      <span class="dropdown__desc">{g.description}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
+        </li>
+        <li>
+          <a href="/password-breach-checker/" aria-current={isActive('/password-breach-checker/') ? 'page' : undefined}>
+            Breach Checker
+          </a>
+        </li>
+        <li>
+          <a href="/learn/" aria-current={isActive('/learn/') ? 'page' : undefined}>Learn</a>
+        </li>
+      </ul>
+    </nav>
+
+    <details class="mobile-nav" data-dropdown>
+      <summary class="btn btn--ghost btn--icon" aria-label="Menu">
+        <Icon name="menu" />
+      </summary>
+      <div class="mobile-nav__panel">
+        <p class="mobile-nav__heading">Tools</p>
+        <ul>
+          {
+            TOOLS.map((t) => (
+              <li>
+                <a href={t.href} aria-current={isActive(t.href) ? 'page' : undefined}>
+                  {t.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mobile-nav__heading">More</p>
+        <ul>
+          <li><a href="/learn/" aria-current={isActive('/learn/') ? 'page' : undefined}>Learning Center</a></li>
+          <li><a href="/security/">Security &amp; Methodology</a></li>
+          <li><a href="/about/">About</a></li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</header>
+
+<script>
+  import '../scripts/nav';
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(13 13 18 / 0.82);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 68px;
+  }
+  .site-header__brand {
+    text-decoration: none;
+    border-radius: 12px;
+  }
+  .site-header__brand:hover :global(.logo__mark) {
+    filter: drop-shadow(0 0 10px rgb(180 154 245 / 0.45));
+  }
+
+  .site-nav {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .site-nav {
+      display: block;
+    }
+    .mobile-nav {
+      display: none;
+    }
+  }
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-nav__list > li > a,
+  .dropdown > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-pill);
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 550;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  .site-nav__list > li > a:hover,
+  .dropdown > summary:hover,
+  .dropdown[open] > summary {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .site-nav__list > li > a[aria-current='page'],
+  .dropdown > summary[aria-current='true'] {
+    color: var(--text);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .dropdown {
+    position: relative;
+  }
+  .dropdown > summary {
+    list-style: none;
+  }
+  .dropdown > summary::-webkit-details-marker {
+    display: none;
+  }
+  .dropdown :global(.dropdown__chevron) {
+    width: 15px;
+    height: 15px;
+    transition: transform var(--dur) var(--ease);
+  }
+  .dropdown[open] :global(.dropdown__chevron) {
+    transform: rotate(180deg);
+  }
+  .dropdown:not([open]) .dropdown__menu,
+  .mobile-nav:not([open]) .mobile-nav__panel {
+    display: none;
+  }
+  .dropdown__menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: min(340px, calc(100vw - 2rem));
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(180 154 245 / 0.06);
+    animation: rise 200ms var(--ease) both;
+  }
+  .dropdown__menu a {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-3);
+    border-radius: 10px;
+    text-decoration: none;
+  }
+  .dropdown__menu a:hover,
+  .dropdown__menu a[aria-current='page'] {
+    background: var(--surface-2);
+  }
+  .dropdown__label {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .dropdown__desc {
+    color: var(--text-subtle);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .mobile-nav > summary {
+    list-style: none;
+  }
+  .mobile-nav > summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-nav__panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 68px;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
+    animation: rise 200ms var(--ease) both;
+    max-height: calc(100vh - 68px);
+    overflow-y: auto;
+  }
+  .mobile-nav__heading {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    font-weight: 650;
+  }
+  .mobile-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mobile-nav li a {
+    display: block;
+    padding: 0.75rem var(--space-3);
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 550;
+  }
+  .mobile-nav li a:hover,
+  .mobile-nav li a[aria-current='page'] {
+    background: var(--surface);
+  }
+</style>

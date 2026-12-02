@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  breach?: boolean;
+}
+const { breach = false } = Astro.props;
+---
+
+<ul class="privacy-badges" aria-label="Privacy guarantees">
+  <li class="pill"><Icon name="device" /> Runs in your browser</li>
+  {
+    breach ? (
+      <li class="pill">
+        <Icon name="lock" /> Only 5 hash characters sent
+      </li>
+    ) : (
+      <li class="pill">
+        <Icon name="lock" /> Nothing sent or stored
+      </li>
+    )
+  }
+  <li class="pill"><Icon name="no-track" /> No trackers on this page</li>
+</ul>
+
+<style>
+  .privacy-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+  }
+</style>

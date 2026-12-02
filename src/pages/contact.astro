@@ -1,0 +1,78 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+import Callout from '../components/Callout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site';
+
+const { user, domain } = SITE.contactEmail;
+const [domainName, tld] = [domain.slice(0, domain.lastIndexOf('.')), domain.slice(domain.lastIndexOf('.') + 1)];
+---
+
+<InfoLayout
+  title="Contact"
+  metaTitle="Contact LavenderCipher"
+  description="Get in touch with LavenderCipher with questions, feedback, corrections, security reports or partnership inquiries."
+  eyebrow="Contact"
+  lead="Questions, feedback, corrections or security reports are all welcome. We read every message."
+>
+  <div class="contact-card not-prose">
+    <Icon name="mail" />
+    <div>
+      <p class="contact-label">Email us at</p>
+      <p class="contact-email" data-email data-user={user} data-domain={domain}>
+        {user} [at] {domainName} [dot] {tld}
+      </p>
+      <p class="hint">Written in this form to slow down spam bots. Replace [at] and [dot] with @ and .</p>
+    </div>
+  </div>
+
+  <Callout variant="warning">
+    <p><strong>Never email us a password</strong>, not even to ask whether it’s strong. Use the <a href="/password-strength-checker/">strength checker</a> instead; it runs entirely in your browser.</p>
+  </Callout>
+
+  <h2>What to include</h2>
+  <ul>
+    <li><strong>Feedback or questions:</strong> which page or tool, and what you expected.</li>
+    <li><strong>Corrections:</strong> the article, the claim, and a source if you have one. We take accuracy seriously.</li>
+    <li><strong>Security reports:</strong> put “Security” in the subject line and include steps to reproduce. See our <a href="/.well-known/security.txt">security.txt</a>.</li>
+    <li><strong>Partnerships and sponsorships:</strong> please read our <a href="/affiliate-disclosure/">Affiliate Disclosure</a> first. We only work with products that meet our security standards.</li>
+  </ul>
+  <p>We aim to reply within a few business days.</p>
+</InfoLayout>
+
+<script>
+  import '../scripts/contact';
+</script>
+
+<style>
+  .contact-card {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-5);
+  }
+  .contact-card :global(svg) {
+    width: 28px;
+    height: 28px;
+    color: var(--accent);
+  }
+  .contact-label {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: 0.9rem;
+  }
+  .contact-email {
+    margin: var(--space-1) 0 var(--space-2);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .contact-email :global(a) {
+    color: var(--accent-strong);
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+/**
+ * Password-manager / security-product recommendations with affiliate links.
+ * Renders nothing unless MONETIZATION.affiliates.enabled is true and partners
+ * are configured. Never used on password-handling pages. Links use
+ * rel="sponsored noopener" and carry a visible disclosure (FTC guidance).
+ */
+import { MONETIZATION } from '../config/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  pageKind: 'sensitive' | 'breach' | 'content' | 'article';
+  heading?: string;
+}
+const { pageKind, heading = 'Password managers we recommend' } = Astro.props;
+const { affiliates } = MONETIZATION;
+const show = affiliates.enabled && affiliates.partners.length > 0 && (pageKind === 'article' || pageKind === 'content');
+---
+
+{
+  show && (
+    <aside class="affiliate card" aria-labelledby="affiliate-heading">
+      <p class="affiliate__disclosure">
+        <Icon name="info" /> Some links below are affiliate links. If you buy through them, LavenderCipher may earn a
+        commission at no extra cost to you. <a href="/affiliate-disclosure/">Learn more</a>
+      </p>
+      <h2 id="affiliate-heading" class="affiliate__heading">{heading}</h2>
+      <ul class="affiliate__list">
+        {affiliates.partners.map((p) => (
+          <li class="affiliate__item">
+            <h3>{p.name}</h3>
+            <p>{p.blurb}</p>
+            {p.highlights && (
+              <ul class="check-list">
+                {p.highlights.map((hl) => (
+                  <li>
+                    <Icon name="check" />
+                    <span>{hl}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a class="btn btn--sm" href={p.url} rel="sponsored noopener" target="_blank">
+              Visit {p.name} <Icon name="external" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+<style>
+  .affiliate {
+    margin: var(--space-6) 0;
+  }
+  .affiliate__disclosure {
+    display: flex;
+    gap: var(--space-2);
+    font-size: 0.85rem;
+    color: var(--text-subtle);
+  }
+  .affiliate__disclosure :global(svg) {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-top: 0.2em;
+  }
+  .affiliate__heading {
+    font-family: var(--font-sans);
+    font-size: var(--step-1);
+  }
+  .affiliate__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .affiliate__item {
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+/**
+ * Shared page shell for every password tool: hero, the tool itself, a
+ * guidance aside, and long-form explanatory content + FAQ below.
+ * Always a sensitive page (no ads, no analytics, no third parties).
+ */
+import BaseLayout from './BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import PrivacyBadges from '../components/PrivacyBadges.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { TOOLS } from '../config/site';
+import { faqJsonLd, toolJsonLd } from '../lib/seo';
+import type { IconName } from '../lib/ui/icons';
+
+interface Props {
+  title: string;
+  metaTitle: string;
+  description: string;
+  lead: string;
+  eyebrow?: string;
+  features: string[];
+  faq: FaqItem[];
+  breach?: boolean;
+}
+const { title, metaTitle, description, lead, eyebrow = 'Free · Private · Runs in your browser', features, faq, breach = false } = Astro.props;
+const path = Astro.url.pathname;
+const others = TOOLS.filter((t) => t.href !== path);
+const icons: Record<string, IconName> = {
+  '/password-strength-checker/': 'gauge',
+  '/random-password-generator/': 'dice',
+  '/memorable-password-generator/': 'sparkle',
+  '/passphrase-generator/': 'text',
+  '/password-breach-checker/': 'search',
+};
+---
+
+<BaseLayout
+  title={metaTitle}
+  description={description}
+  kind={breach ? 'breach' : 'sensitive'}
+  breadcrumbs={[{ name: title, href: path }]}
+  jsonLd={[toolJsonLd({ name: title, description, path, features }), faqJsonLd(faq)]}
+>
+  <PageHero eyebrow={eyebrow} title={title} lead={lead} breadcrumbs={[{ name: title, href: path }]}>
+    <PrivacyBadges breach={breach} />
+  </PageHero>
+
+  <section class="section--tight" aria-label={title}>
+    <div class="container tool-layout">
+      <div class="tool-layout__main">
+        <slot name="tool" />
+      </div>
+      <aside class="tool-layout__aside">
+        <slot name="aside" />
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <slot />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <h2>Frequently asked questions</h2>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>More free password tools</h2>
+      </div>
+      <div class="grid grid--2">
+        {others.map((t) => <ToolCard href={t.href} title={t.label} description={t.description ?? ''} icon={icons[t.href] ?? 'key'} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

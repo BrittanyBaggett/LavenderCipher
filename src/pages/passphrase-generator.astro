@@ -1,0 +1,132 @@
+---
+import ToolLayout from '../layouts/ToolLayout.astro';
+import PassphraseGenerator from '../components/PassphraseGenerator.astro';
+import Icon from '../components/Icon.astro';
+
+const faq = [
+  {
+    q: 'What is a passphrase?',
+    a: '<p>A passphrase is a password made of several words, like <code>crumpet-anchovy-skeletal-unbent-mascot-reveal</code>. When the words are chosen at random, passphrases are both strong and much easier to type and remember than random characters.</p>',
+  },
+  {
+    q: 'How many words should my passphrase have?',
+    a: '<p>Six random words from the EFF list give about 77 bits of entropy, a strong default for important accounts and password-manager master passwords. Five words (about 65 bits) is reasonable where logins are rate-limited. More words are always stronger.</p>',
+  },
+  {
+    q: 'Where do the words come from?',
+    a: '<p>From the <a href="https://www.eff.org/dice" rel="noopener">EFF Large Wordlist</a>, published by the Electronic Frontier Foundation under a Creative Commons license. It contains 7,776 common, easy-to-spell words chosen to be distinct from one another. The list is bundled with the site, so nothing is downloaded while you generate.</p>',
+  },
+  {
+    q: 'Do capital letters, numbers and symbols make it stronger?',
+    a: '<p>A little. Uppercasing one random word adds a couple of bits, and a random number or symbol in a random position adds a few more. They mostly help with sites that require them. Adding another word adds about 12.9 bits, which is more than all the extras combined.</p>',
+  },
+  {
+    q: 'Is the entropy figure accurate?',
+    a: '<p>It’s calculated from the generation method: the number of words, the 7,776-word list, and the random extras. It assumes the attacker knows exactly how the passphrase was made, which is the cautious assumption. The separator and Title Case are fixed choices, so they add nothing.</p>',
+  },
+];
+---
+
+<ToolLayout
+  title="Passphrase Generator"
+  metaTitle="Passphrase Generator: Random Diceware-Style Passphrases"
+  description="Generate strong, memorable passphrases from the 7,776-word EFF list. Choose words, separators, capitals, numbers and symbols, with entropy shown."
+  lead="Generate long, strong passphrases from random words, with the entropy shown. They’re easy to type, easy to remember, and hard to crack."
+  features={[
+    'Random words from the EFF Large Wordlist (7,776 words)',
+    'Adjustable word count (3–12)',
+    'Custom separators',
+    'Optional capitalization, numbers and symbols',
+    'Entropy calculated from the generation method',
+    'Cryptographically secure randomness',
+  ]}
+  faq={faq}
+>
+  <PassphraseGenerator slot="tool" />
+
+  <Fragment slot="aside">
+    <div class="card aside-card">
+      <h2 class="aside-title">Passphrase entropy at a glance</h2>
+      <table class="mini-table">
+        <thead><tr><th scope="col">Words</th><th scope="col">Entropy</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td>≈ 52 bits</td></tr>
+          <tr><td>5</td><td>≈ 65 bits</td></tr>
+          <tr><td>6</td><td>≈ 78 bits</td></tr>
+          <tr><td>7</td><td>≈ 90 bits</td></tr>
+          <tr><td>8</td><td>≈ 103 bits</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">Each random word from a 7,776-word list adds log₂(7,776) ≈ 12.9 bits.</p>
+    </div>
+    <div class="card aside-card">
+      <ul class="check-list">
+        <li><Icon name="check" /><span>Great for <strong>master passwords</strong> and anything you type often.</span></li>
+        <li><Icon name="check" /><span>Never pick the words yourself. Let the generator choose.</span></li>
+      </ul>
+    </div>
+  </Fragment>
+
+  <h2>Why passphrases work</h2>
+  <p>
+    A passphrase trades complexity for length. Instead of eight or ten hard-to-type characters, you get several ordinary
+    words, chosen completely at random. Because the attacker has to guess every word, and each one comes from a list of
+    7,776, the number of possibilities grows enormously with every word you add.
+  </p>
+  <p>
+    That randomness is the key. A phrase you make up yourself, like a song lyric or a sentence about your life, is far
+    weaker than it looks, because people choose phrases in predictable ways. A generator picks words with no connection
+    to you or to each other.
+  </p>
+
+  <h2>How LavenderCipher generates passphrases</h2>
+  <p>
+    Each word is picked uniformly at random from the <strong>EFF Large Wordlist</strong> using your browser’s
+    cryptographically secure random number generator, with rejection sampling so every word is equally likely. It’s the
+    digital version of the <em>Diceware</em> method, where you roll five dice to pick each word. The wordlist ships with
+    the site, and nothing is sent anywhere.
+  </p>
+
+  <h2>Calculating passphrase entropy</h2>
+  <p>
+    Entropy is <em>words × log₂(7,776)</em>, or about 12.9 bits per word. Six words give about 77.5 bits: an attacker who
+    knows the exact list and method would still face roughly 2<sup>77</sup> possibilities. Optional extras add their own
+    bits: uppercasing one random word adds log₂(word count), and a random two-digit number or symbol in a random position
+    adds a few bits each. The meter shows both the calculated entropy and an independent pattern-aware strength rating.
+  </p>
+
+  <h2>Tips for using passphrases</h2>
+  <ul>
+    <li>Use a separator if a site allows it. It makes the passphrase easier to read and type.</li>
+    <li>If a site has a short maximum length, use the <a href="/random-password-generator/">random password generator</a> instead.</li>
+    <li>Don’t reorder or swap words for ones you like better. That makes it less random.</li>
+    <li>Use a different passphrase for every account, and keep them in a <a href="/learn/password-manager-benefits/">password manager</a>.</li>
+  </ul>
+</ToolLayout>
+
+<style>
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    margin-bottom: var(--space-3);
+  }
+  .mini-table th,
+  .mini-table td {
+    text-align: left;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .mini-table th {
+    color: var(--text-subtle);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .mini-table td:last-child {
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+</style>

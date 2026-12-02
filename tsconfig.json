@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*", "tests/**/*", "scripts/**/*", "integrations/**/*", "*.ts"],
+  "exclude": ["dist", "node_modules", "playwright-report", "test-results"],
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "allowJs": true,
+    "checkJs": false
+  }
+}

@@ -1,0 +1,150 @@
+---
+import Icon from './Icon.astro';
+import { CHAR_CLASSES, AMBIGUOUS } from '../lib/generators/charsets';
+import {
+  RANDOM_DEFAULT_LENGTH,
+  RANDOM_MAX_LENGTH,
+  RANDOM_MIN_LENGTH,
+} from '../lib/generators/random';
+
+const classes = Object.entries(CHAR_CLASSES) as [string, { label: string }][];
+---
+
+<div class="tool" data-random-generator>
+  <div class="tool__header">
+    <h2 class="tool__title">Your random password</h2>
+    <button type="button" class="btn btn--sm" data-regenerate>
+      <Icon name="refresh" /> Regenerate
+    </button>
+  </div>
+
+  <div class="output" data-single>
+    <div class="output__box">
+      <output class="output__value" data-value aria-live="off" aria-label="Generated password">Generating…</output>
+      <div class="output__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-copy aria-label="Copy password">
+          <Icon name="copy" /> <span data-copy-text>Copy</span>
+        </button>
+      </div>
+    </div>
+    <div class="output__meta">
+      <span class="chip chip--neutral" data-strength>Analyzing…</span>
+      <span data-entropy></span>
+      <span data-pool></span>
+    </div>
+  </div>
+
+  <ul class="pw-list" data-list hidden aria-label="Generated passwords"></ul>
+  <p class="form-error" role="alert" data-error></p>
+  <p class="visually-hidden" aria-live="polite" data-status></p>
+
+  <div class="tool__section">
+    <h3 class="tool__section-title">Options</h3>
+    <div class="options">
+      <div class="field">
+        <label class="label" for="rg-length">Length</label>
+        <div class="range-row">
+          <input
+            type="range"
+            id="rg-length"
+            min={RANDOM_MIN_LENGTH}
+            max={RANDOM_MAX_LENGTH}
+            value={RANDOM_DEFAULT_LENGTH}
+            data-length-range
+            aria-describedby="rg-length-hint"
+          />
+          <input
+            type="number"
+            class="input input--number"
+            min={RANDOM_MIN_LENGTH}
+            max={RANDOM_MAX_LENGTH}
+            value={RANDOM_DEFAULT_LENGTH}
+            data-length-number
+            aria-label="Length in characters"
+          />
+        </div>
+        <p class="hint" id="rg-length-hint">{RANDOM_MIN_LENGTH}–{RANDOM_MAX_LENGTH} characters. 16 or more is recommended; 20+ is excellent.</p>
+      </div>
+
+      <fieldset class="field fieldset">
+        <legend class="label">Include</legend>
+        <div class="option-grid">
+          {
+            classes.map(([key, c]) => (
+              <label class="toggle">
+                <input type="checkbox" name={key} checked data-class />
+                {c.label}
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="field fieldset">
+        <legend class="label">Rules</legend>
+        <div class="option-grid">
+          <label class="toggle">
+            <input type="checkbox" data-require checked />
+            At least one of each type
+          </label>
+          <label class="toggle">
+            <input type="checkbox" data-ambiguous />
+            Exclude look-alikes ({AMBIGUOUS.split('').join(' ')})
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="grid grid--2">
+        <div class="field">
+          <label class="label" for="rg-exclude">Exclude these characters</label>
+          <input
+            id="rg-exclude"
+            class="input input--mono"
+            type="text"
+            maxlength="64"
+            placeholder="e.g. {}[]/\"
+            autocomplete="off"
+            spellcheck="false"
+            data-exclude
+          />
+          <p class="hint">Useful when a site rejects certain symbols.</p>
+        </div>
+        <div class="field">
+          <label class="label" for="rg-count">How many passwords</label>
+          <select id="rg-count" class="input" data-count>
+            <option value="1" selected>1</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/randomGenerator';
+</script>
+
+<style>
+  .fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .fieldset legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+  }
+  select.input {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+      linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 2.5rem;
+  }
+</style>

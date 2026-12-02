@@ -1,0 +1,52 @@
+---
+/** Layout for informational and legal pages: hero + readable prose column. */
+import BaseLayout from './BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+
+interface Props {
+  title: string;
+  metaTitle?: string;
+  description: string;
+  eyebrow?: string;
+  lead?: string;
+  updated?: string;
+  noindex?: boolean;
+  /** Legal drafts get a dev-only reminder that they need professional review. */
+  legalDraft?: boolean;
+}
+const { title, metaTitle, description, eyebrow, lead, updated, noindex = false, legalDraft = false } = Astro.props;
+const path = Astro.url.pathname;
+const crumbs = [{ name: title, href: path }];
+const fmt = updated
+  ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(updated))
+  : undefined;
+---
+
+<BaseLayout title={metaTitle ?? title} description={description} kind="content" breadcrumbs={crumbs} noindex={noindex}>
+  <PageHero eyebrow={eyebrow} title={title} lead={lead} breadcrumbs={crumbs} narrow>
+    {fmt && <p class="updated">Last updated <time datetime={updated}>{fmt}</time></p>}
+  </PageHero>
+  <section class="section--tight">
+    <div class="container container--narrow prose">
+      {
+        legalDraft && (
+          <p>
+            <span
+              class="verify"
+              data-verify="LEGAL DRAFT: have a qualified attorney review this page, fill in placeholders, and confirm compliance (CCPA/CPRA, state privacy laws, GDPR/UK GDPR if applicable) before launch."
+            />
+          </p>
+        )
+      }
+      <slot />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .updated {
+    margin: var(--space-4) 0 0;
+    color: var(--text-subtle);
+    font-size: var(--step--1);
+  }
+</style>

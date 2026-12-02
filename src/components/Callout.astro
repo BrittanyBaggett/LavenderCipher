@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/ui/icons';
+
+interface Props {
+  variant?: 'info' | 'warning' | 'danger' | 'success' | 'privacy';
+  icon?: IconName;
+  class?: string;
+}
+const { variant = 'info', icon, class: className } = Astro.props;
+const defaults: Record<string, IconName> = {
+  info: 'info',
+  warning: 'alert',
+  danger: 'alert',
+  success: 'shield-check',
+  privacy: 'lock',
+};
+---
+
+<div class:list={['callout', variant !== 'info' && variant !== 'privacy' && `callout--${variant}`, className]}>
+  <Icon name={icon ?? defaults[variant]!} />
+  <div><slot /></div>
+</div>

@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import Callout from './Callout.astro';
+import { INSPIRATION_MAX_LENGTH } from '../lib/generators/memorable';
+---
+
+<div class="tool" data-memorable-generator>
+  <div class="field">
+    <label class="label" for="mg-inspiration">Inspiration word or phrase <span class="optional">(optional)</span></label>
+    <div class="inspiration-row">
+      <input
+        id="mg-inspiration"
+        class="input"
+        type="text"
+        maxlength={INSPIRATION_MAX_LENGTH * 2}
+        placeholder="e.g. sunflower, jazz, mountains"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        aria-describedby="mg-inspiration-hint"
+        data-inspiration
+        data-1p-ignore
+        data-lpignore="true"
+        data-bwignore
+        data-form-type="other"
+      />
+      <button type="button" class="btn btn--primary" data-generate>
+        <Icon name="sparkle" /> Generate 5 passwords
+      </button>
+    </div>
+    <p class="hint" id="mg-inspiration-hint">
+      Mixed in to make the result easier to remember. It adds <strong>no counted strength</strong>, so strength comes only
+      from the random words, numbers and symbols around it. Letters and numbers only; up to {INSPIRATION_MAX_LENGTH} characters.
+    </p>
+  </div>
+
+  <Callout variant="warning" class="mg-warning">
+    <p>
+      <strong>Don’t use personal information.</strong> Skip names, birthdays, pets, addresses, favorite teams, or any part of
+      a password you already use. People who know you (and attackers who research you) try those first.
+    </p>
+  </Callout>
+
+  <p class="form-error" role="alert" data-error></p>
+  <p class="loading-note" data-loading>Preparing suggestions…</p>
+  <ol class="pw-list mg-list" data-list aria-label="Memorable password suggestions"></ol>
+  <p class="visually-hidden" aria-live="polite" data-status></p>
+</div>
+
+<script>
+  import '../scripts/memorableGenerator';
+</script>
+
+<style>
+  .inspiration-row {
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 640px) {
+    .inspiration-row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  .optional {
+    color: var(--text-subtle);
+    font-weight: 400;
+  }
+  :global(.mg-warning) {
+    margin-top: var(--space-5);
+  }
+  .mg-list {
+    margin-top: var(--space-5);
+  }
+</style>

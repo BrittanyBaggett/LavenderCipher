@@ -1,0 +1,8 @@
+# Keep LF line endings everywhere (matches Cloudflare's Linux build environment).
+* text=auto eol=lf
+
+# The EFF wordlist is checksum-pinned in tests: store and check out its exact bytes.
+src/data/eff_large_wordlist.txt -text
+
+*.png binary
+*.woff2 binary

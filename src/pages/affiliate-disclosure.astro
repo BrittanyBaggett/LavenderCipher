@@ -1,0 +1,49 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<InfoLayout
+  title="Affiliate Disclosure"
+  description="How LavenderCipher may earn money through affiliate links and advertising, and the editorial standards that keep our recommendations honest."
+  eyebrow="Legal"
+  lead="LavenderCipher’s tools are free and will stay free. Here’s how we may support the site, and how we keep recommendations honest."
+  updated={SITE.legalLastUpdated}
+  legalDraft
+>
+  <h2>How we may earn money</h2>
+  <p>
+    Some pages in our Learning Center may contain <strong>affiliate links</strong>. If you click one and buy a product, such
+    as a password manager subscription, we may earn a commission <strong>at no extra cost to you</strong>. We may also
+    display advertising and publish sponsored educational content, always clearly labeled.
+  </p>
+
+  <h2>Where monetization never appears</h2>
+  <p>
+    Our password tools (the strength checker, generators and breach checker) are never monetized with ads or affiliate
+    widgets, and no third-party advertising script ever loads on a page where you type or generate a password. All core
+    tools are free, with no premium tier.
+  </p>
+
+  <h2>Our editorial standards</h2>
+  <ul>
+    <li><strong>Security first.</strong> We only recommend products we believe meet the security criteria described in our articles, such as end-to-end encryption, independent audits and support for multifactor authentication.</li>
+    <li><strong>Commissions don’t buy rankings.</strong> Whether a company has an affiliate program doesn’t determine whether or how we recommend it. We include strong options that pay us nothing, including free and open-source tools.</li>
+    <li><strong>Clear labels.</strong> Affiliate links are marked with <code>rel="sponsored"</code>, and pages containing them show a disclosure near the links.</li>
+    <li><strong>Sponsored content is identified</strong> at the top of the article with the sponsor’s name, and remains subject to our methodology and accuracy standards.</li>
+    <li><strong>Corrections.</strong> If a recommended product has a serious security incident or no longer meets our criteria, we’ll update or remove the recommendation.</li>
+  </ul>
+
+  <h2>Current status</h2>
+  <p>
+    As of the date above, {SITE.name} has no active affiliate partnerships, advertising or sponsorships. This page will be
+    updated when that changes.
+  </p>
+
+  <p>
+    This disclosure is provided in accordance with the U.S. Federal Trade Commission’s <a
+      href="https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking"
+      rel="noopener">Endorsement Guides</a
+    >. Questions? <a href="/contact/">Contact us</a>.
+  </p>
+</InfoLayout>

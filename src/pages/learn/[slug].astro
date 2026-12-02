@@ -1,0 +1,187 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import AffiliateCard from '../../components/AffiliateCard.astro';
+import Callout from '../../components/Callout.astro';
+import { TOOLS } from '../../config/site';
+import { articleJsonLd } from '../../lib/seo';
+import { readingTime } from '../../lib/readingTime';
+import type { IconName } from '../../lib/ui/icons';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('learn');
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+interface Props {
+  article: CollectionEntry<'learn'>;
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const { data } = article;
+const path = `/learn/${article.id}/`;
+const minutes = readingTime(article.body ?? '');
+const dateFmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+
+const all = await getCollection('learn');
+const related = all
+  .filter((a) => a.id !== article.id)
+  .sort((a, b) => Number(b.data.category === data.category) - Number(a.data.category === data.category) || a.data.order - b.data.order)
+  .slice(0, 3);
+
+const toolIcons: Record<string, IconName> = {
+  '/password-strength-checker/': 'gauge',
+  '/random-password-generator/': 'dice',
+  '/memorable-password-generator/': 'sparkle',
+  '/passphrase-generator/': 'text',
+  '/password-breach-checker/': 'search',
+};
+const tools = TOOLS.filter((t) => data.relatedTools.includes(t.href));
+const crumbs = [
+  { name: 'Learning Center', href: '/learn/' },
+  { name: data.title, href: path },
+];
+---
+
+<BaseLayout
+  title={data.metaTitle ?? data.title}
+  description={data.description}
+  kind="article"
+  ogType="article"
+  article={{ published: data.published.toISOString(), modified: data.updated?.toISOString() }}
+  breadcrumbs={crumbs}
+  jsonLd={articleJsonLd({ title: data.title, description: data.description, path, published: data.published, updated: data.updated })}
+>
+  <article>
+    <PageHero eyebrow={data.category} title={data.title} lead={data.description} breadcrumbs={crumbs} narrow>
+      <p class="article-meta">
+        <span>{minutes} min read</span>
+        <span>
+          {data.updated ? 'Updated ' : 'Published '}
+          <time datetime={(data.updated ?? data.published).toISOString()}>{dateFmt.format(data.updated ?? data.published)}</time>
+        </span>
+      </p>
+    </PageHero>
+
+    <div class="container container--narrow">
+      {
+        data.sponsor && (
+          <Callout variant="info">
+            <p>
+              <strong>Sponsored content.</strong> This article is sponsored by{' '}
+              {data.sponsor.url ? (
+                <a href={data.sponsor.url} rel="sponsored noopener">
+                  {data.sponsor.name}
+                </a>
+              ) : (
+                data.sponsor.name
+              )}
+              . Our editorial standards and methodology still apply. <a href="/affiliate-disclosure/">Disclosure policy</a>
+            </p>
+          </Callout>
+        )
+      }
+
+      <div class="prose article-body">
+        <Content />
+      </div>
+
+      <AdSlot placement="article-end" pageKind="article" />
+      <AffiliateCard pageKind="article" />
+
+      {
+        data.references.length > 0 && (
+          <section class="references" aria-labelledby="refs-heading">
+            <h2 id="refs-heading">Sources and further reading</h2>
+            <ol>
+              {data.references.map((r) => (
+                <li>
+                  <a href={r.url} rel="noopener">
+                    {r.title}
+                  </a>{' '}
+                  <span class="references__publisher">({r.publisher})</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    tools.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2>Try it yourself</h2>
+          </div>
+          <div class="grid grid--2">
+            {tools.map((t) => (
+              <ToolCard href={t.href} title={t.label} description={t.description ?? ''} icon={toolIcons[t.href] ?? 'key'} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Keep learning</h2>
+      </div>
+      <div class="grid grid--3">
+        {
+          related.map((a) => (
+            <ArticleCard
+              href={`/learn/${a.id}/`}
+              title={a.data.title}
+              description={a.data.description}
+              category={a.data.category}
+              readingTime={readingTime(a.body ?? '')}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-4) 0 0;
+    color: var(--text-subtle);
+    font-size: var(--step--1);
+  }
+  .article-body {
+    padding-bottom: var(--space-6);
+  }
+  .references {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+  .references h2 {
+    font-size: var(--step-1);
+    font-family: var(--font-sans);
+  }
+  .references ol {
+    color: var(--text-muted);
+    padding-left: 1.3em;
+    display: grid;
+    gap: var(--space-2);
+    font-size: 0.95rem;
+  }
+  .references__publisher {
+    color: var(--text-subtle);
+  }
+</style>

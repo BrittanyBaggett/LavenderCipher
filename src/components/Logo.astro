@@ -1,0 +1,56 @@
+---
+/**
+ * LavenderCipher mark: a keyhole whose head is formed by three lavender
+ * florets, inside a softly rounded tile. Original artwork.
+ */
+interface Props {
+  size?: number;
+  showWordmark?: boolean;
+  class?: string;
+}
+const { size = 34, showWordmark = true, class: className } = Astro.props;
+---
+
+<span class:list={['logo', className]}>
+  <svg class="logo__mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <rect x="1.5" y="1.5" width="61" height="61" rx="18" fill="#1C1924" stroke="#B49AF5" stroke-opacity="0.45" stroke-width="1.5"></rect>
+    <g fill="#B49AF5">
+      <ellipse cx="32" cy="19.5" rx="5.2" ry="7.2"></ellipse>
+      <ellipse cx="25.6" cy="26.5" rx="5.2" ry="7.2" transform="rotate(-50 25.6 26.5)"></ellipse>
+      <ellipse cx="38.4" cy="26.5" rx="5.2" ry="7.2" transform="rotate(50 38.4 26.5)"></ellipse>
+      <path d="M28.6 30h6.8l2.6 19.2a2 2 0 0 1-2 2.3h-8a2 2 0 0 1-2-2.3L28.6 30Z"></path>
+    </g>
+    <circle cx="32" cy="27.5" r="3.4" fill="#DCCBF9"></circle>
+  </svg>
+  {
+    showWordmark && (
+      <span class="logo__word">
+        Lavender<span class="logo__accent">Cipher</span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .logo__mark {
+    flex: none;
+    transition: filter var(--dur) var(--ease);
+  }
+  .logo__word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.28rem;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .logo__accent {
+    color: var(--accent);
+    font-weight: 450;
+  }
+</style>

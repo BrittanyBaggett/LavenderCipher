@@ -1,0 +1,129 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { FOOTER_LINKS, SITE } from '../config/site';
+
+const year = new Date(SITE.legalLastUpdated).getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a href="/" aria-label="LavenderCipher home" class="site-footer__logo"><Logo size={30} /></a>
+        <p class="site-footer__tagline">{SITE.tagline}</p>
+        <p class="site-footer__privacy">
+          <Icon name="shield-check" />
+          <span>Password analysis and generation happen entirely in your browser. We never see, store or send your passwords.</span>
+        </p>
+      </div>
+      {
+        Object.entries(FOOTER_LINKS).map(([heading, links]) => (
+          <nav class="site-footer__col" aria-label={heading}>
+            <p class="site-footer__heading">{heading}</p>
+            <ul>
+              {links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <div class="site-footer__bottom">
+      <p>© {year} {SITE.name}. Free password security tools.</p>
+      <p>
+        Passphrase words from the <a href={SITE.wordlistAttribution.url} rel="noopener">EFF Large Wordlist</a> (<a
+          href={SITE.wordlistAttribution.licenseUrl}
+          rel="noopener license">CC BY 3.0 US</a
+        >). Strength estimates by <a href="https://github.com/zxcvbn-ts/zxcvbn" rel="noopener">zxcvbn-ts</a>. Breach data from <a
+          href="https://haveibeenpwned.com/Passwords"
+          rel="noopener">Have I Been Pwned</a
+        >.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, transparent, rgb(28 25 36 / 0.45));
+    padding-block: var(--space-7) var(--space-5);
+    font-size: 0.93rem;
+  }
+  .site-footer__top {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  }
+  .site-footer__brand {
+    grid-column: 1 / -1;
+    max-width: 420px;
+  }
+  @media (min-width: 1000px) {
+    .site-footer__top {
+      grid-template-columns: 1.6fr repeat(4, 1fr);
+    }
+    .site-footer__brand {
+      grid-column: auto;
+    }
+  }
+  .site-footer__logo {
+    display: inline-block;
+    text-decoration: none;
+  }
+  .site-footer__tagline {
+    color: var(--text-muted);
+    margin: var(--space-3) 0;
+  }
+  .site-footer__privacy {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: var(--space-2);
+    color: var(--text-subtle);
+    font-size: 0.88rem;
+  }
+  .site-footer__privacy :global(svg) {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+  }
+  .site-footer__heading {
+    color: var(--text);
+    font-weight: 650;
+    margin-bottom: var(--space-3);
+  }
+  .site-footer__col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .site-footer__col a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .site-footer__col a:hover {
+    color: var(--text);
+  }
+  .site-footer__bottom {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    color: var(--text-subtle);
+    font-size: 0.85rem;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .site-footer__bottom p {
+    margin: 0;
+  }
+  .site-footer__bottom a {
+    color: var(--text-muted);
+  }
+</style>

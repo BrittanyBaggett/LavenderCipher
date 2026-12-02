@@ -1,0 +1,28 @@
+---
+interface Props {
+  emptyLabel?: string;
+  emptySummary?: string;
+}
+const { emptyLabel = 'Waiting for a password', emptySummary = 'Your rating appears here as you type.' } = Astro.props;
+---
+
+<div
+  class="meter"
+  data-meter
+  role="meter"
+  aria-label="Password strength"
+  aria-valuemin="0"
+  aria-valuemax="5"
+  aria-valuenow="0"
+  aria-valuetext="No password entered"
+  data-empty-label={emptyLabel}
+  data-empty-summary={emptySummary}
+>
+  <div class="meter__bar" aria-hidden="true">
+    <span class="meter__seg"></span><span class="meter__seg"></span><span class="meter__seg"></span><span class="meter__seg"></span><span class="meter__seg"></span>
+  </div>
+  <div class="meter__row">
+    <span class="meter__label" data-meter-label>{emptyLabel}</span>
+    <span class="meter__summary" data-meter-summary>{emptySummary}</span>
+  </div>
+</div>

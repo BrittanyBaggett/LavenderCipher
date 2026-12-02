@@ -1,0 +1,92 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<InfoLayout
+  title="Terms of Use"
+  description="The terms that apply to using LavenderCipher’s free password tools and educational content, including disclaimers and limitations of liability."
+  eyebrow="Legal"
+  lead="Plain-language terms for using LavenderCipher. Please read them; by using the site you agree to them."
+  updated={SITE.legalLastUpdated}
+  legalDraft
+>
+  <h2>1. About these terms</h2>
+  <p>
+    These Terms of Use (“Terms”) govern your use of {SITE.name} at {SITE.url} (the “Site”), operated by an individual in the
+    {SITE.operator.country} (“we,” “us”). By using the Site you agree to these Terms. If you don’t agree, please don’t use the Site.
+  </p>
+
+  <h2>2. The service</h2>
+  <p>
+    The Site provides free tools to estimate password strength, generate passwords and passphrases, and check passwords
+    against a third-party breach database, along with educational content. The tools run in your web browser. We may change,
+    suspend or discontinue any part of the Site at any time.
+  </p>
+
+  <h2>3. Educational information, not professional advice</h2>
+  <p>
+    Content on the Site is general information about password security. It isn’t legal, professional or individualized
+    security advice. Strength ratings, crack-time estimates and breach results are estimates based on models and third-party
+    data. They are <strong>not guarantees</strong> that any password is secure or that an account won’t be compromised.
+  </p>
+
+  <h2>4. Your responsibilities</h2>
+  <ul>
+    <li>You’re responsible for the passwords you choose and how you store and use them, and for the security of your devices.</li>
+    <li>We recommend testing representative passwords rather than credentials you currently use.</li>
+    <li>Don’t use the Site to break the law, to attack or test systems you’re not authorized to, or to interfere with the Site or third-party services it uses (including by automated, high-volume requests to the breach-checking service).</li>
+    <li>Don’t attempt to circumvent the Site’s security measures.</li>
+  </ul>
+
+  <h2>5. Third-party services and links</h2>
+  <p>
+    The breach checker relies on the Have I Been Pwned Pwned Passwords service, which is operated independently and subject
+    to its own terms. The Site links to other websites, and may include affiliate links or advertising on educational pages. We
+    don’t control and aren’t responsible for third-party sites, products or services.
+  </p>
+
+  <h2>6. Intellectual property</h2>
+  <p>
+    The Site’s design, text, logo and original code are owned by us or our licensors. You may share links to the Site and
+    quote brief excerpts with attribution. Third-party components are used under their own licenses, including the EFF Large
+    Wordlist (CC BY 3.0 US) and zxcvbn-ts (MIT). See <a href="/security/#dependencies">open-source components</a>. Passwords you
+    generate are yours to use freely.
+  </p>
+
+  <h2>7. Disclaimer of warranties</h2>
+  <p>
+    THE SITE AND ALL TOOLS AND CONTENT ARE PROVIDED “AS IS” AND “AS AVAILABLE,” WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY AND NON-INFRINGEMENT. WE DO
+    NOT WARRANT THAT THE SITE WILL BE UNINTERRUPTED, ERROR-FREE OR SECURE, OR THAT ANY PASSWORD WILL RESIST ATTACK.
+  </p>
+
+  <h2>8. Limitation of liability</h2>
+  <p>
+    TO THE FULLEST EXTENT PERMITTED BY LAW, WE WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR
+    PUNITIVE DAMAGES, OR FOR ANY LOSS OF DATA, ACCOUNTS, PROFITS OR GOODWILL, ARISING FROM YOUR USE OF OR INABILITY TO USE THE
+    SITE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. OUR TOTAL LIABILITY FOR ANY CLAIM RELATING TO THE SITE WILL NOT
+    EXCEED ONE HUNDRED U.S. DOLLARS (US$100). Some jurisdictions don’t allow certain limitations, so some of these may not apply to you.
+  </p>
+
+  <h2>9. Indemnification</h2>
+  <p>
+    You agree to indemnify and hold us harmless from claims arising out of your misuse of the Site or violation of these Terms,
+    to the extent permitted by law.
+  </p>
+
+  <h2>10. Governing law</h2>
+  <p>
+    These Terms are governed by the laws of {SITE.operator.governingLaw}, United States, without regard to conflict-of-law
+    rules, except where the law of your place of residence requires otherwise.
+  </p>
+
+  <h2>11. Changes</h2>
+  <p>
+    We may update these Terms. The “Last updated” date shows when they last changed. Continued use after changes means you
+    accept the updated Terms.
+  </p>
+
+  <h2>12. Contact</h2>
+  <p>Questions about these Terms? <a href="/contact/">Contact us</a>.</p>
+</InfoLayout>

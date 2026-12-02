@@ -1,0 +1,83 @@
+---
+import PasswordField from './PasswordField.astro';
+import Icon from './Icon.astro';
+---
+
+<div class="tool" data-breach-checker>
+  <PasswordField id="breach-input" label="Password to check" placeholder="Type or paste a password" />
+  <div class="actions-row breach-actions">
+    <button type="button" class="btn btn--primary" data-check disabled>
+      <Icon name="search" /> Check for breaches
+    </button>
+    <span class="hint">Nothing is sent until you press the button.</span>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-status></p>
+
+  <div class="breach-result" data-result hidden tabindex="-1">
+    <div class="callout callout--danger" data-found hidden>
+      <Icon name="alert" />
+      <div>
+        <p><strong>This password has appeared in data breaches.</strong></p>
+        <p>
+          It has been seen <span class="breach-count" data-count></span> in breach data collected by Have I Been Pwned.
+          Attackers use these lists first, so a breached password should be treated as public, no matter how complex
+          it looks.
+        </p>
+        <ul class="tip-list">
+          <li>Stop using this password everywhere you’ve used it, starting with email, banking and other important accounts.</li>
+          <li>Replace it with a new, unique password from the <a href="/random-password-generator/">random</a> or <a href="/passphrase-generator/">passphrase</a> generator.</li>
+          <li>Turn on multifactor authentication for those accounts.</li>
+          <li>Use a password manager so every account gets its own password.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" data-not-found hidden>
+      <Icon name="info" />
+      <div>
+        <p><strong>Not found in known breaches.</strong></p>
+        <p>
+          This password doesn’t appear in the Have I Been Pwned database. That’s good, but it <strong>doesn’t mean the
+          password is strong or safe</strong>. Many breaches are never made public, and a weak password can still be
+          guessed quickly. <a href="/password-strength-checker/">Check its strength</a> too, and keep it unique to one account.
+        </p>
+      </div>
+    </div>
+
+    <div class="callout callout--warning" data-error hidden>
+      <Icon name="alert" />
+      <div><p data-error-text></p></div>
+    </div>
+
+    <p class="hint transparency" data-transparency hidden>
+      What left your device: only <code data-prefix></code>, the first 5 of 40 characters of your password’s SHA-1 hash.
+      HIBP returned every breached hash starting with those characters (plus random padding), and the match was found
+      on your device.
+    </p>
+  </div>
+</div>
+
+<script>
+  import '../scripts/breachChecker';
+</script>
+
+<style>
+  .breach-actions {
+    margin-top: var(--space-4);
+  }
+  .breach-result:focus {
+    outline: none;
+  }
+  .breach-result .callout p + p,
+  .breach-result .callout p + ul {
+    margin-top: var(--space-3);
+  }
+  .transparency {
+    margin-top: var(--space-4);
+  }
+  .breach-count {
+    display: inline;
+    font-size: 1.1em;
+  }
+</style>

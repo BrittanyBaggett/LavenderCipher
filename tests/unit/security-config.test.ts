@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { buildCsp, buildHeadersFile, HIBP_ORIGIN } from '../../src/config/security.mjs';
+import { headersFor, matches, parseHeaders } from '../../scripts/serve.mjs';
+
+describe('Content Security Policy', () => {
+  it('is strict on sensitive pages', () => {
+    const csp = buildCsp('sensitive', { ads: true, analytics: true });
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("connect-src 'none'");
+    expect(csp).toContain("require-trusted-types-for 'script'");
+    expect(csp).not.toMatch(/google|cloudflareinsights|unsafe/);
+  });
+
+  it('allows only HIBP on the breach page', () => {
+    const csp = buildCsp('breach', { ads: true, analytics: true });
+    expect(csp).toContain(`connect-src ${HIBP_ORIGIN}`);
+    expect(csp).not.toMatch(/google|cloudflareinsights|unsafe/);
+  });
+
+  it('allows ads only on article pages, and only when enabled', () => {
+    expect(buildCsp('article')).toBe(buildCsp('sensitive'));
+    expect(buildCsp('content', { ads: true })).not.toContain('googlesyndication');
+    expect(buildCsp('article', { ads: true })).toContain('googlesyndication');
+  });
+
+  it('omits frame-ancestors from the meta version', () => {
+    expect(buildCsp('sensitive', { forMeta: true })).not.toContain('frame-ancestors');
+    expect(buildCsp('sensitive')).toContain("frame-ancestors 'none'");
+  });
+});
+
+describe('_headers generation', () => {
+  const pages = [
+    { path: '/', kind: 'sensitive' as const },
+    { path: '/password-breach-checker/', kind: 'breach' as const },
+    { path: '/about/', kind: 'content' as const },
+    { path: '/learn/', kind: 'article' as const },
+    { path: '/learn/some-article/', kind: 'article' as const },
+  ];
+
+  it('produces the right CSP for each route, with no duplicated policies', () => {
+    const rules = parseHeaders(buildHeadersFile(pages));
+    expect(headersFor(rules, '/')['Content-Security-Policy']).toBe(buildCsp('sensitive'));
+    expect(headersFor(rules, '/password-breach-checker/')['Content-Security-Policy']).toBe(buildCsp('breach'));
+    expect(headersFor(rules, '/password-breach-checker')['Content-Security-Policy']).toBe(buildCsp('breach'));
+    expect(headersFor(rules, '/about/')['Content-Security-Policy']).toBe(buildCsp('content'));
+    expect(headersFor(rules, '/')['Cache-Control']).toBe('no-store');
+    expect(headersFor(rules, '/about/')['Cache-Control']).toBeUndefined();
+  });
+
+  it('uses a single /learn/* rule when ads are enabled', () => {
+    const file = buildHeadersFile(pages, { ads: true });
+    expect(file.match(/^\/learn\/\*$/gm)).toHaveLength(1);
+    const rules = parseHeaders(file);
+    expect(headersFor(rules, '/learn/some-article/')['Content-Security-Policy']).toBe(buildCsp('article', { ads: true }));
+    expect(headersFor(rules, '/')['Content-Security-Policy']).toBe(buildCsp('sensitive'));
+  });
+
+  it('matches splat patterns', () => {
+    expect(matches('/*', '/anything/here')).toBe(true);
+    expect(matches('/learn/*', '/learn/')).toBe(true);
+    expect(matches('/learn/*', '/learner')).toBe(false);
+    expect(matches('/about/', '/about')).toBe(false);
+  });
+});

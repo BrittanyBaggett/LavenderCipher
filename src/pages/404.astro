@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TOOLS } from '../config/site';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for doesn’t exist." kind="content" noindex>
+  <section class="section">
+    <div class="container container--narrow not-found">
+      <p class="eyebrow">404</p>
+      <h1>This page doesn’t exist</h1>
+      <p class="lead">The link may be broken, or the page may have moved. Try one of these instead:</p>
+      <ul>
+        {TOOLS.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
+        <li><a href="/learn/">Learning Center</a></li>
+        <li><a href="/">Home</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found ul {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.2em;
+    color: var(--text-muted);
+  }
+</style>

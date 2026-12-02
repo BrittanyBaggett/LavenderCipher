@@ -1,0 +1,152 @@
+---
+import Icon from './Icon.astro';
+import {
+  PASSPHRASE_DEFAULT_WORDS,
+  PASSPHRASE_MAX_WORDS,
+  PASSPHRASE_MIN_WORDS,
+  PASSPHRASE_MAX_SEPARATOR_LENGTH,
+} from '../lib/generators/passphrase';
+
+const separators = [
+  { value: '-', label: 'Hyphen', sample: '-' },
+  { value: ' ', label: 'Space', sample: '␣' },
+  { value: '.', label: 'Period', sample: '.' },
+  { value: '_', label: 'Underscore', sample: '_' },
+  { value: '', label: 'None', sample: '' },
+  { value: 'custom', label: 'Custom', sample: '' },
+];
+---
+
+<div class="tool" data-passphrase-generator>
+  <div class="tool__header">
+    <h2 class="tool__title">Your passphrase</h2>
+    <button type="button" class="btn btn--sm" data-regenerate>
+      <Icon name="refresh" /> Regenerate
+    </button>
+  </div>
+
+  <div class="output">
+    <div class="output__box">
+      <output class="output__value output__value--words" data-value aria-label="Generated passphrase">Generating…</output>
+      <div class="output__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-copy aria-label="Copy passphrase">
+          <Icon name="copy" /> <span data-copy-text>Copy</span>
+        </button>
+      </div>
+    </div>
+    <div class="output__meta">
+      <span class="chip chip--neutral" data-strength>Analyzing…</span>
+      <span data-entropy></span>
+      <span data-length></span>
+    </div>
+    <p class="hint" data-entropy-desc></p>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-status></p>
+
+  <div class="tool__section">
+    <h3 class="tool__section-title">Options</h3>
+    <div class="options">
+      <div class="field">
+        <label class="label" for="pp-words">Number of words</label>
+        <div class="range-row">
+          <input
+            type="range"
+            id="pp-words"
+            min={PASSPHRASE_MIN_WORDS}
+            max={PASSPHRASE_MAX_WORDS}
+            value={PASSPHRASE_DEFAULT_WORDS}
+            data-words-range
+            aria-describedby="pp-words-hint"
+          />
+          <input
+            type="number"
+            class="input input--number"
+            min={PASSPHRASE_MIN_WORDS}
+            max={PASSPHRASE_MAX_WORDS}
+            value={PASSPHRASE_DEFAULT_WORDS}
+            data-words-number
+            aria-label="Number of words"
+          />
+        </div>
+        <p class="hint" id="pp-words-hint">Each word adds about 12.9 bits. Six words (≈ 77.5 bits) is a strong default.</p>
+      </div>
+
+      <fieldset class="field fieldset">
+        <legend class="label">Separator</legend>
+        <div class="segmented" role="radiogroup">
+          {
+            separators.map((s, i) => (
+              <label>
+                <input type="radio" name="pp-sep" value={s.value} checked={i === 0} data-sep />
+                <span>
+                  {s.label}
+                  {s.sample && <code class="sep-sample">{s.sample}</code>}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+        <div class="custom-sep" data-custom-wrap hidden>
+          <label class="label" for="pp-custom">Custom separator</label>
+          <input
+            id="pp-custom"
+            class="input input--mono"
+            type="text"
+            maxlength={PASSPHRASE_MAX_SEPARATOR_LENGTH}
+            value="+"
+            autocomplete="off"
+            spellcheck="false"
+            data-custom
+          />
+          <p class="hint">Up to {PASSPHRASE_MAX_SEPARATOR_LENGTH} characters.</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="field fieldset">
+        <legend class="label">Capitalization</legend>
+        <div class="segmented" role="radiogroup">
+          <label><input type="radio" name="pp-cap" value="lower" checked data-cap /><span>lowercase</span></label>
+          <label><input type="radio" name="pp-cap" value="title" data-cap /><span>Title Case</span></label>
+          <label><input type="radio" name="pp-cap" value="one-upper" data-cap /><span>One word UPPERCASE</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field fieldset">
+        <legend class="label">Extras</legend>
+        <div class="option-grid">
+          <label class="toggle"><input type="checkbox" data-number /> Add a number</label>
+          <label class="toggle"><input type="checkbox" data-symbol /> Add a symbol</label>
+        </div>
+        <p class="hint">Helpful when a site insists on numbers or symbols. The words do most of the work.</p>
+      </fieldset>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/passphraseGenerator';
+</script>
+
+<style>
+  .fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .fieldset legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+  }
+  .sep-sample {
+    margin-left: 0.4rem;
+    padding: 0 0.3rem;
+    font-size: 0.8em;
+  }
+  .custom-sep {
+    margin-top: var(--space-3);
+    max-width: 240px;
+    display: grid;
+    gap: var(--space-2);
+  }
+</style>

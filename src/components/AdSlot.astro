@@ -1,0 +1,60 @@
+---
+/**
+ * Optional advertising placement. Renders NOTHING unless:
+ *   1. ads are enabled in src/config/site.ts (MONETIZATION.ads), AND
+ *   2. a slot ID exists for this placement, AND
+ *   3. the page is an "article" (Learning Center). Never on tool pages.
+ * BaseLayout loads the AdSense script under the same conditions, and the
+ * generated CSP only allows Google ad origins on article pages.
+ */
+import { MONETIZATION } from '../config/site';
+
+interface Props {
+  placement: string;
+  pageKind: 'sensitive' | 'breach' | 'content' | 'article';
+}
+const { placement, pageKind } = Astro.props;
+const { ads } = MONETIZATION;
+const slot = ads.slots[placement];
+const show = ads.enabled && Boolean(ads.adsenseClientId) && Boolean(slot) && pageKind === 'article';
+---
+
+{
+  show && (
+    <aside class="ad-slot" aria-label="Advertisement">
+      <span class="ad-slot__label">Advertisement</span>
+      <ins
+        class="adsbygoogle"
+        data-ad-client={ads.adsenseClientId}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </aside>
+  )
+}
+<script>
+  // No-op unless an <ins class="adsbygoogle"> above was rendered.
+  import '../scripts/ads';
+</script>
+
+<style>
+  .ad-slot {
+    margin: var(--space-6) 0;
+    padding: var(--space-3);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    min-height: 120px;
+  }
+  .ad-slot__label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    margin-bottom: var(--space-2);
+  }
+  .adsbygoogle {
+    display: block;
+  }
+</style>

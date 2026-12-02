@@ -1,0 +1,58 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<InfoLayout
+  title="About LavenderCipher"
+  metaTitle="About LavenderCipher"
+  description="LavenderCipher offers free, privacy-first password tools and clear security education. Learn why we built it and the principles behind every tool."
+  eyebrow="About"
+  lead="Free, private password tools and plain-language security education, built so you never have to trust us with a password."
+>
+  <h2>Why LavenderCipher exists</h2>
+  <p>
+    Passwords are still the front door to most of our digital lives, and most password advice is confusing, outdated or
+    contradictory. At the same time, many “password checker” websites ask you to type your password into a page full of
+    trackers and ads, which is the opposite of good security.
+  </p>
+  <p>
+    {SITE.name} was built to do better: tools that give genuinely useful, honest feedback, generators that use real
+    cryptographic randomness, and a design where your passwords <em>can’t</em> reach us, because they never leave your
+    browser.
+  </p>
+
+  <h2>What we believe</h2>
+  <ul>
+    <li><strong>Privacy is a technical guarantee, not a promise.</strong> Our tool pages are built so the browser itself blocks them from sending data anywhere.</li>
+    <li><strong>Strength is about unpredictability.</strong> We measure passwords the way attackers guess them, not by counting symbols.</li>
+    <li><strong>Security advice should be accessible.</strong> Everyone deserves to understand why advice works, not just what to do.</li>
+    <li><strong>Honesty about limits.</strong> Estimates are estimates. We say so, and we document what no website can protect against.</li>
+    <li><strong>The tools stay free.</strong> No accounts, no paywalls, no premium tier.</li>
+  </ul>
+
+  <h2>What you’ll find here</h2>
+  <ul>
+    <li><a href="/password-strength-checker/">Password Strength Checker</a>: pattern-aware ratings, personalized feedback and crack-time estimates.</li>
+    <li><a href="/random-password-generator/">Random Password Generator</a>: 8–128 characters with exact entropy.</li>
+    <li><a href="/memorable-password-generator/">Memorable Password Generator</a>: strong passwords built from random words.</li>
+    <li><a href="/passphrase-generator/">Passphrase Generator</a>: random-word passphrases from the EFF wordlist.</li>
+    <li><a href="/password-breach-checker/">Password Breach Checker</a>: k-anonymity checks against Have I Been Pwned.</li>
+    <li><a href="/learn/">Learning Center</a>: guides to passwords, cracking, password managers and MFA.</li>
+  </ul>
+
+  <h2>How we keep the lights on</h2>
+  <p>
+    Running a static website is inexpensive. In the future we may support the site with clearly labeled advertising and
+    affiliate recommendations on educational articles, never on pages that handle passwords. See our <a
+      href="/affiliate-disclosure/">Affiliate Disclosure</a
+    > for our standards.
+  </p>
+
+  <h2>Transparency</h2>
+  <p>
+    Everything about how the tools work, including randomness, strength estimation, breach checking, security headers and
+    known limitations, is documented in <a href="/security/">Security &amp; Methodology</a>. If you spot an error in our
+    content or a problem with a tool, we’d genuinely like to hear about it on our <a href="/contact/">contact page</a>.
+  </p>
+</InfoLayout>

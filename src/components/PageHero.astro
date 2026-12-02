@@ -1,0 +1,39 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  breadcrumbs?: { name: string; href: string }[];
+  narrow?: boolean;
+}
+const { eyebrow, title, lead, breadcrumbs, narrow = false } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class:list={['container', narrow && 'container--narrow']}>
+    {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+    {eyebrow && <p class="eyebrow rise">{eyebrow}</p>}
+    <h1 class="rise">{title}</h1>
+    {lead && <p class="lead rise-2">{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: var(--space-6) var(--space-5);
+  }
+  @media (min-width: 800px) {
+    .page-hero {
+      padding-block: var(--space-7) var(--space-6);
+    }
+  }
+  h1 {
+    max-width: 22ch;
+  }
+  .lead {
+    margin-bottom: 0;
+  }
+</style>

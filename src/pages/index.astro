@@ -1,0 +1,405 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PasswordChecker from '../components/PasswordChecker.astro';
+import ToolCard from '../components/ToolCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { SITE, TOOLS } from '../config/site';
+import { faqJsonLd, websiteJsonLd } from '../lib/seo';
+import { readingTime } from '../lib/readingTime';
+import type { IconName } from '../lib/ui/icons';
+
+const icons: IconName[] = ['gauge', 'dice', 'sparkle', 'text', 'search'];
+
+const articles = (await getCollection('learn'))
+  .filter((a) => a.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const faq = [
+  {
+    q: 'Is LavenderCipher really free?',
+    a: '<p>Yes. Every tool is free with no account and no limits. In the future we may show clearly labeled ads or affiliate recommendations on educational articles, but never on pages where you type or generate passwords.</p>',
+  },
+  {
+    q: 'Do you store or see my passwords?',
+    a: '<p>No. Strength analysis and password generation run entirely in your browser. There are no accounts, no password logging, and nothing is saved to cookies, browser storage or the page address. Tool pages load no analytics or advertising and are technically blocked from sending data anywhere. The one exception is the opt-in breach checker, which sends only the first 5 characters of a hash. <a href="/security/">See how it works</a>.</p>',
+  },
+  {
+    q: 'How do I know how strong my password is?',
+    a: '<p>Type it (or a similar test password) into the <a href="/password-strength-checker/">Password Strength Checker</a>. It rates the password from Very Weak to Very Strong, explains exactly what makes it guessable, and estimates how long it could take to crack in four different attack scenarios.</p>',
+  },
+  {
+    q: 'What makes a password strong?',
+    a: '<p>Length and unpredictability. A strong password is long (15+ characters, or 5–6 random words), generated randomly rather than chosen by a person, and used for only one account. Character variety helps much less than most people think. <a href="/learn/how-to-create-a-strong-password/">Read our guide</a>.</p>',
+  },
+  {
+    q: 'Should I use a password or a passphrase?',
+    a: '<p>Both can be excellent. Random passwords are compact and ideal when a password manager remembers them for you. Passphrases are easier to remember and type, which makes them great for the few passwords you need to enter by hand. <a href="/learn/passwords-vs-passphrases/">Compare them</a>.</p>',
+  },
+  {
+    q: 'How does the breach checker work without sending my password?',
+    a: '<p>It uses k-anonymity: your password is hashed on your device, and only the first 5 characters of the hash are sent to Have I Been Pwned. Your browser compares the returned list locally. <a href="/password-breach-checker/">Try it</a>.</p>',
+  },
+];
+---
+
+<BaseLayout
+  title="LavenderCipher: Password Strength Checker & Secure Password Generator"
+  fullTitle
+  description="Check your password strength, generate secure random, memorable and passphrase passwords, and check for breaches. Free, private, and runs in your browser."
+  kind="sensitive"
+  jsonLd={[...websiteJsonLd(), faqJsonLd(faq)]}
+>
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow rise"><Icon name="shield-check" /> Free · Private · No account</p>
+        <h1 class="rise">Stronger passwords.<br /><span class="hero__accent">Smarter security.</span></h1>
+        <p class="lead rise-2">
+          {SITE.name} helps you check how strong a password really is and create better ones. Every tool runs entirely in
+          your browser, so your passwords never leave your device.
+        </p>
+        <ul class="hero__links rise-3" aria-label="Password tools">
+          <li><a class="btn btn--primary" href="/random-password-generator/"><Icon name="dice" /> Generate a password</a></li>
+          <li><a class="btn" href="/passphrase-generator/"><Icon name="text" /> Create a passphrase</a></li>
+        </ul>
+      </div>
+      <div class="hero__tool rise-2">
+        <PasswordChecker variant="compact" id="home-checker" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="tools-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="tools-heading">Free password security tools</h2>
+        <p>Pick a tool. Each one works instantly, with nothing to install and nothing to sign up for.</p>
+      </div>
+      <div class="grid grid--3 tools-grid">
+        {TOOLS.map((t, i) => <ToolCard href={t.href} title={t.label} description={t.description ?? ''} icon={icons[i] ?? 'key'} />)}
+        <a href="/learn/" class="card card--interactive learn-card">
+          <span class="learn-card__icon"><Icon name="book" /></span>
+          <h3>Learning Center</h3>
+          <p>Plain-language guides to entropy, password cracking, passphrases, password managers and multifactor authentication.</p>
+          <span class="learn-card__cta">Start learning <Icon name="arrow-right" /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-heading">
+    <div class="container privacy">
+      <div class="privacy__intro">
+        <p class="eyebrow">Privacy by design</p>
+        <h2 id="privacy-heading">Your passwords stay on your device</h2>
+        <p class="lead">
+          We built {SITE.name} so we <em>can’t</em> see your passwords, not just so we promise not to look.
+        </p>
+        <a href="/security/" class="btn">Read our security methodology <Icon name="arrow-right" /></a>
+      </div>
+      <ul class="privacy__list">
+        <li class="card">
+          <Icon name="device" />
+          <h3>Processed locally</h3>
+          <p>Strength analysis and generation run in your browser with code bundled into this site. Nothing is sent to our servers or anyone else’s.</p>
+        </li>
+        <li class="card">
+          <Icon name="dice" />
+          <h3>Cryptographically secure</h3>
+          <p>Generators use the Web Crypto API with unbiased sampling, never <code>Math.random()</code>.</p>
+        </li>
+        <li class="card">
+          <Icon name="no-track" />
+          <h3>No trackers on tool pages</h3>
+          <p>No analytics, ads or third-party scripts where passwords are handled, enforced by a strict Content Security Policy.</p>
+        </li>
+        <li class="card">
+          <Icon name="lock" />
+          <h3>Nothing stored</h3>
+          <p>No accounts, cookies, browser storage or URLs containing passwords. Fields are wiped when you leave the page.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="how-heading">Which tool should I use?</h2>
+        <p>A quick guide to what each tool is for.</p>
+      </div>
+      <div class="grid grid--2 explain">
+        <div>
+          <h3><a href="/password-strength-checker/">Password Strength Checker</a></h3>
+          <p>Use it to see how guessable an existing password style is. It spots common passwords, words, names, dates, keyboard patterns and predictable substitutions, explains each weakness, and estimates crack times for online and offline attacks.</p>
+        </div>
+        <div>
+          <h3><a href="/random-password-generator/">Random Password Generator</a></h3>
+          <p>The strongest option when a password manager will remember it for you. Choose a length from 8 to 128 and which characters to include. Entropy is calculated exactly.</p>
+        </div>
+        <div>
+          <h3><a href="/memorable-password-generator/">Memorable Password Generator</a></h3>
+          <p>For passwords you need to remember. Get five suggestions built from random words, numbers and symbols, optionally inspired by a word you choose, each checked for weak patterns.</p>
+        </div>
+        <div>
+          <h3><a href="/passphrase-generator/">Passphrase Generator</a></h3>
+          <p>Long, easy-to-type passphrases of random words from the EFF wordlist. Ideal for a password-manager master password or a computer login.</p>
+        </div>
+        <div>
+          <h3><a href="/password-breach-checker/">Password Breach Checker</a></h3>
+          <p>Find out whether a password appears in known data breaches. Uses Have I Been Pwned’s k-anonymity model, so your password is never sent.</p>
+        </div>
+        <div>
+          <h3><a href="/learn/">Learning Center</a></h3>
+          <p>Understand the why: how cracking works, what entropy means, why reuse is dangerous, and how password managers and MFA protect you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    articles.length > 0 && (
+      <section class="section" aria-labelledby="articles-heading">
+        <div class="container">
+          <div class="section-header section-header--row">
+            <div>
+              <h2 id="articles-heading">From the Learning Center</h2>
+              <p>Practical, research-backed guides to staying secure.</p>
+            </div>
+            <a href="/learn/" class="btn btn--sm">All articles <Icon name="arrow-right" /></a>
+          </div>
+          <div class="grid grid--3">
+            {articles.map((a) => (
+              <ArticleCard
+                href={`/learn/${a.id}/`}
+                title={a.data.title}
+                description={a.data.description}
+                category={a.data.category}
+                readingTime={readingTime(a.body ?? '')}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="faq-heading">
+    <div class="container container--narrow">
+      <h2 id="faq-heading">Frequently asked questions</h2>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container cta">
+      <Logo showWordmark={false} size={48} />
+      <h2>Ready for a stronger password?</h2>
+      <p>It takes less than a second, and it never leaves your device.</p>
+      <div class="cta__actions">
+        <a class="btn btn--primary" href="/random-password-generator/">Generate a password</a>
+        <a class="btn" href="/password-strength-checker/">Check my password</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: var(--space-6) var(--space-7);
+    /* The decorative glow behind the tool must not cause sideways scrolling. */
+    overflow-x: clip;
+  }
+  @media (min-width: 1000px) {
+    .hero {
+      padding-block: var(--space-8) var(--space-8);
+    }
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+  @media (min-width: 1000px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: var(--space-7);
+    }
+  }
+  .hero h1 {
+    font-size: clamp(2.3rem, 1.7rem + 3vw, 3.9rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+  .hero__accent {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 480;
+  }
+  .hero .eyebrow :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+  }
+  .hero__tool {
+    position: relative;
+  }
+  .hero__tool::before {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    background: radial-gradient(50% 50% at 50% 50%, rgb(180 154 245 / 0.12), transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .tools-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .learn-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    text-decoration: none;
+    color: inherit;
+    background: transparent;
+    border-style: dashed;
+  }
+  .learn-card__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    color: var(--accent-strong);
+    margin-bottom: var(--space-2);
+  }
+  .learn-card__icon :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .learn-card h3 {
+    font-size: 1.1rem;
+    margin: 0;
+    color: var(--text);
+  }
+  .learn-card p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    margin: 0;
+    flex: 1;
+  }
+  .learn-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: var(--space-3);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .learn-card__cta :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .privacy {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 1000px) {
+    .privacy {
+      grid-template-columns: 0.9fr 1.1fr;
+      align-items: start;
+    }
+    .privacy__intro {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  .privacy__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+  .privacy__list :global(svg) {
+    width: 26px;
+    height: 26px;
+    color: var(--accent);
+    margin-bottom: var(--space-3);
+  }
+  .privacy__list h3 {
+    font-size: 1.05rem;
+  }
+  .privacy__list p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .explain {
+    gap: var(--space-6) var(--space-7);
+  }
+  .explain h3 {
+    font-size: 1.1rem;
+    margin-bottom: var(--space-2);
+  }
+  .explain h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .explain h3 a:hover {
+    color: var(--accent-strong);
+  }
+  .explain p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .section-header--row {
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-4);
+  }
+
+  .cta {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding: var(--space-7) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: radial-gradient(80% 120% at 50% 0%, rgb(180 154 245 / 0.1), transparent 70%), var(--surface);
+  }
+  .cta h2 {
+    margin: var(--space-4) 0 var(--space-2);
+  }
+  .cta p {
+    color: var(--text-muted);
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+</style>
