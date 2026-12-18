@@ -8,6 +8,27 @@ import {
   MEMORABLE_MAX_LENGTH,
   MEMORABLE_SEPARATORS,
 } from '../lib/generators/memorable';
+import {
+  SENTENCE_MAX_LENGTH,
+  SENTENCE_NUMBER_MAX,
+  SENTENCE_NUMBER_MIN,
+  sentenceEntropy,
+} from '../lib/generators/sentence';
+import { ADJECTIVES, THEMES, THEME_IDS, VERBS, wordList } from '../data/phrases';
+
+const adjectiveCount = wordList(ADJECTIVES).length;
+const verbCount = wordList(VERBS).length;
+const nounCounts = THEME_IDS.map((id) => `${THEMES[id].label.toLowerCase()} ${wordList(THEMES[id].nouns).length}`).join(', ');
+const shortBits = THEME_IDS.map((id) => sentenceEntropy('short', id));
+const longBits = THEME_IDS.map((id) => sentenceEntropy('long', id));
+const bitRange = (lo: number, hi: number) =>
+  Math.round(lo) === Math.round(hi) ? `${Math.round(lo)}` : `${Math.round(lo)}–${Math.round(hi)}`;
+const [shortMin, shortMax, longMin, longMax] = [
+  Math.min(...shortBits),
+  Math.max(...shortBits),
+  Math.min(...longBits),
+  Math.max(...longBits),
+];
 import { buildCsp } from '../config/security.mjs';
 import { SITE } from '../config/site';
 
@@ -95,6 +116,24 @@ const cspBreach = buildCsp('breach');
     assume an attacker might know it. Every suggestion is analyzed by the pattern-aware estimator, and candidates rated below
     “Strong” are discarded and regenerated. This filtering removes a tiny, weak fraction of outputs, so the true entropy is
     marginally below the displayed figure.
+  </p>
+
+  <h3 id="sentences">Silly sentences (memorable generator)</h3>
+  <p>
+    Sentence-style suggestions fill a fixed grammar template with words picked uniformly at random from original word
+    lists: {adjectiveCount} adjectives, {verbCount} verbs, and a themed noun list ({nounCounts}). Short sentences are
+    <em>adjective, noun, verb, number, noun, symbol</em> (at most {SENTENCE_MAX_LENGTH.short} characters); long sentences
+    add a second adjective (at most {SENTENCE_MAX_LENGTH.long} characters). The number ranges from
+    {SENTENCE_NUMBER_MIN} to {SENTENCE_NUMBER_MAX}. Draws that exceed the length limit are discarded and redrawn, and the
+    displayed entropy is log₂ of the exact number of combinations that fit, computed with arbitrary-precision integers.
+    That works out to about {bitRange(shortMin, shortMax)} bits for short sentences and {bitRange(longMin, longMax)} bits for
+    long ones, depending on the theme.
+  </p>
+  <p>
+    <strong>Ratings for generated passwords.</strong> For every generator, the rating shown is the lower of the
+    pattern-aware estimate (below) and the rating implied by the generation method’s exact entropy. The pattern estimator
+    can’t know a password was drawn from limited word lists and may overstate it; the entropy figure can’t see an accidental
+    pattern. Taking the lower of the two means a generated password is never shown as stronger than it is.
   </p>
 
   <h2 id="strength-estimation">Strength estimation</h2>

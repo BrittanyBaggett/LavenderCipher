@@ -162,6 +162,38 @@ test.describe('Memorable Password Generator', () => {
     await expect(page.locator('.pw-item__value').first()).not.toHaveText(first!);
     await expect(page.locator('.pw-item')).toHaveCount(5);
   });
+
+  test('silly sentences: themes, long and short kinds, honest ratings, per-item replace', async ({ page }) => {
+    await page.goto('/memorable-password-generator/');
+    await expect(page.locator('.pw-item')).toHaveCount(5);
+    await expect(page.getByLabel(/Inspiration word/)).toBeVisible();
+
+    await page.getByRole('radio', { name: 'Silly sentences' }).check();
+    await expect(page.getByLabel(/Inspiration word/)).toBeHidden();
+    for (const theme of ['Floral & garden', 'Fantasy', 'Ocean', 'Space']) {
+      await page.getByRole('radio', { name: theme }).check();
+      await expect(page.locator('.pw-item')).toHaveCount(5);
+      const values = await page.locator('.pw-item__value').allTextContents();
+      const metas = await page.locator('.pw-item__meta').allTextContents();
+      expect(new Set(values).size).toBe(5);
+      values.forEach((v, i) => {
+        expect(v, v).toMatch(/^(?:[A-Z][a-z]+){3}\d{1,3}(?:[A-Z][a-z]+){1,2}[!@#$%&*?+=]$/);
+        const long = i < 3;
+        expect(metas[i]).toContain(long ? 'Long sentence' : 'Short sentence');
+        expect(v.length, v).toBeLessThanOrEqual(long ? 40 : 30);
+        // Ratings never exceed what the generation entropy supports.
+        expect(metas[i], v).toMatch(long ? /^(Strong|Moderate)/ : /^(Moderate|Weak)/);
+      });
+    }
+    const first = await page.locator('.pw-item__value').first().textContent();
+    await page.getByRole('button', { name: 'Replace suggestion 1' }).click();
+    await expect(page.locator('.pw-item__value').first()).not.toHaveText(first!);
+    await expect(page.locator('.pw-item__meta').first()).toContainText('Long sentence');
+
+    await page.getByRole('radio', { name: 'Random words' }).check();
+    await expect(page.getByLabel(/Inspiration word/)).toBeVisible();
+    await expect(page.locator('.pw-item__meta').first()).not.toContainText('sentence');
+  });
 });
 
 test.describe('Passphrase Generator', () => {

@@ -1,51 +1,92 @@
-/** Memorable password generator UI. Generation: lib/generators/memorable.ts (Web Crypto). */
+/**
+ * Memorable password generator UI, with two styles:
+ *  - "words":     lib/generators/memorable.ts (random words, up to 30 characters)
+ *  - "sentences": lib/generators/sentence.ts (themed silly sentences, short and long)
+ * All randomness comes from the Web Crypto API; nothing leaves the page.
+ */
+import { generateMemorablePasswords, sanitizeInspiration } from '../lib/generators/memorable';
 import {
-  generateMemorablePasswords,
-  sanitizeInspiration,
-  type MemorableSuggestion,
-} from '../lib/generators/memorable';
+  SENTENCE_MAX_LENGTH,
+  generateSentencePasswords,
+  type SentenceKind,
+} from '../lib/generators/sentence';
+import type { ThemeId } from '../data/phrases';
 import { formatBits } from '../lib/entropy';
 import { loadEstimator, type Estimator } from '../lib/strength/estimator';
-import { analyzePassword } from '../lib/strength/analyze';
+import { analyzePassword, type Rating } from '../lib/strength/analyze';
 import { bindCopyButton } from '../lib/ui/clipboard';
 import { clear, h, iconButton } from '../lib/ui/dom';
-import { strengthChip } from '../lib/ui/strengthView';
+import { generatedRating, strengthChip } from '../lib/ui/strengthView';
 import { onWipe } from './passwordField';
 
-const root = document.querySelector<HTMLElement>('[data-memorable-generator]');
+type Style = 'words' | 'sentences';
 
-/** Minimum pattern-aware rating level a suggestion must reach (3 = Strong). */
-const MIN_LEVEL = 3;
+interface Suggestion {
+  password: string;
+  entropyBits: number;
+  style: Style;
+  kind?: SentenceKind;
+  usesInspiration?: boolean;
+}
+
+/** Minimum rating a suggestion must reach before it is shown (3 = Strong, 2 = Moderate). */
+const MIN_LEVEL: Record<'words' | SentenceKind, number> = { words: 3, long: 3, short: 2 };
+
+const root = document.querySelector<HTMLElement>('[data-memorable-generator]');
 
 if (root) {
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const input = $<HTMLInputElement>('[data-inspiration]');
+  const inspirationWrap = $('[data-inspiration-wrap]');
+  const themeWrap = $('[data-theme-wrap]');
   const list = $<HTMLOListElement>('[data-list]');
   const status = $('[data-status]');
   const loading = $('[data-loading]');
   const errorEl = $('[data-error]');
+  const styleInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-style]'));
+  const themeInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-theme]'));
+  const styleHints = Array.from(root.querySelectorAll<HTMLElement>('[data-style-hint]'));
 
   let estimator: Estimator | null = null;
-  let suggestions: MemorableSuggestion[] = [];
+  let suggestions: Suggestion[] = [];
 
-  const inspiration = () => sanitizeInspiration(input.value);
+  const style = (): Style => (styleInputs.find((i) => i.checked)?.value as Style) ?? 'words';
+  const theme = (): ThemeId => (themeInputs.find((i) => i.checked)?.value as ThemeId) ?? 'floral';
+  const inspiration = () => (style() === 'words' ? sanitizeInspiration(input.value) : '');
   const userInputs = () => (inspiration() ? [inspiration()] : []);
 
-  /** Pattern-aware check: the inspiration word is passed as known user input. */
-  const accept = (pw: string) =>
-    !estimator || analyzePassword(pw, estimator(pw, userInputs())).rating.level >= MIN_LEVEL;
+  /** Honest rating: lower of the pattern-aware estimate and the exact generation entropy. */
+  const ratingFor = (password: string, bits: number): Rating | null =>
+    estimator ? generatedRating(analyzePassword(password, estimator(password, userInputs())).rating, bits) : null;
 
-  const item = (s: MemorableSuggestion, index: number): HTMLLIElement => {
+  const passes = (password: string, bits: number, gate: 'words' | SentenceKind) => {
+    const rating = ratingFor(password, bits);
+    return !rating || rating.level >= MIN_LEVEL[gate];
+  };
+
+  const makeWords = (count: number, exclude: Set<string>): Suggestion[] =>
+    generateMemorablePasswords({
+      inspiration: input.value,
+      count,
+      // Entropy is the same for every candidate of a given structure; check the pattern side here.
+      accept: (pw) => !exclude.has(pw) && passes(pw, Infinity, 'words'),
+    }).map((s) => ({ password: s.password, entropyBits: s.entropyBits, style: 'words', usesInspiration: s.usesInspiration }));
+
+  const makeSentences = (kinds: readonly SentenceKind[] | undefined, exclude: Set<string>): Suggestion[] =>
+    generateSentencePasswords({
+      theme: theme(),
+      kinds,
+      exclude,
+      accept: (pw, kind) => passes(pw, Infinity, kind),
+    }).map((s) => ({ password: s.password, entropyBits: s.entropyBits, style: 'sentences', kind: s.kind }));
+
+  const item = (s: Suggestion, index: number): HTMLLIElement => {
     const copyBtn = iconButton('copy', `Copy suggestion ${index + 1}`);
     bindCopyButton(copyBtn, () => s.password, status);
     const regenBtn = iconButton('refresh', `Replace suggestion ${index + 1}`);
     regenBtn.addEventListener('click', () => {
       const existing = new Set(suggestions.map((x) => x.password));
-      const [replacement] = generateMemorablePasswords({
-        inspiration: input.value,
-        count: 1,
-        accept: (pw) => !existing.has(pw) && accept(pw),
-      });
+      const [replacement] = s.style === 'words' ? makeWords(1, existing) : makeSentences([s.kind ?? 'long'], existing);
       if (!replacement) return;
       suggestions[index] = replacement;
       const next = item(replacement, index);
@@ -55,8 +96,17 @@ if (root) {
     });
 
     const meta = h('span', { class: 'pw-item__meta' });
-    if (estimator) meta.append(strengthChip(analyzePassword(s.password, estimator(s.password, userInputs())).rating));
-    meta.append(h('span', { text: `≈ ${formatBits(s.entropyBits)} from random parts` }));
+    const rating = ratingFor(s.password, s.entropyBits);
+    if (rating) meta.append(strengthChip(rating));
+    if (s.kind) {
+      meta.append(
+        h('span', {
+          text: s.kind === 'long' ? 'Long sentence' : `Short sentence · fits ${SENTENCE_MAX_LENGTH.short}-character limits`,
+        }),
+      );
+    }
+    meta.append(h('span', { text: `${s.password.length} characters` }));
+    meta.append(h('span', { text: `≈ ${formatBits(s.entropyBits)}${s.style === 'words' ? ' from random parts' : ''}` }));
     if (s.usesInspiration) meta.append(h('span', { text: '· includes your word' }));
 
     const li = h(
@@ -69,12 +119,20 @@ if (root) {
     return li;
   };
 
+  const syncControls = () => {
+    const current = style();
+    inspirationWrap.hidden = current !== 'words';
+    themeWrap.hidden = current !== 'sentences';
+    for (const hint of styleHints) hint.hidden = hint.dataset.styleHint !== current;
+  };
+
   const generate = () => {
     errorEl.textContent = '';
-    if (input.value.trim() && !inspiration()) {
+    syncControls();
+    if (style() === 'words' && input.value.trim() && !inspiration()) {
       errorEl.textContent = 'Your inspiration had no letters or numbers, so it was ignored.';
     }
-    suggestions = generateMemorablePasswords({ inspiration: input.value, accept });
+    suggestions = style() === 'words' ? makeWords(5, new Set()) : makeSentences(undefined, new Set());
     clear(list);
     suggestions.forEach((s, i) => list.append(item(s, i)));
     loading.hidden = true;
@@ -82,6 +140,7 @@ if (root) {
   };
 
   $('[data-generate]').addEventListener('click', generate);
+  [...styleInputs, ...themeInputs].forEach((el) => el.addEventListener('change', generate));
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -98,8 +157,9 @@ if (root) {
     if (e.persisted) generate();
   });
   if (input.value) input.value = '';
+  syncControls();
 
-  // Wait briefly for the estimator so the first batch is quality-checked.
+  // Wait for the estimator so the first batch is quality-checked.
   loadEstimator()
     .then((est) => {
       estimator = est;

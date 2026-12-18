@@ -2,8 +2,20 @@
  * Renders strength analysis into existing markup (see components/StrengthMeter.astro
  * and components/PasswordChecker.astro). Text only, never HTML.
  */
-import type { Analysis, Rating } from '../strength/analyze';
+import { RATINGS, ratingForLog10, type Analysis, type Rating } from '../strength/analyze';
 import { clear, h } from './dom';
+
+/**
+ * Rating for a GENERATED password: the lower of the pattern-aware estimate and
+ * the rating implied by the generation method's exact entropy. The pattern
+ * estimator can't know a password was drawn from limited word lists, so on its
+ * own it can overstate strength; the entropy can't see accidental patterns.
+ * Taking the lower of the two never flatters a password.
+ */
+export function generatedRating(patternRating: Rating, entropyBits: number): Rating {
+  const fromEntropy = ratingForLog10(entropyBits * Math.log10(2));
+  return RATINGS[Math.min(patternRating.level, fromEntropy.level)]!;
+}
 
 export function renderMeter(meter: HTMLElement, rating: Rating | null, summaryOverride?: string): void {
   const label = meter.querySelector<HTMLElement>('[data-meter-label]');

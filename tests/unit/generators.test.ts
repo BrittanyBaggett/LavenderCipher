@@ -198,11 +198,10 @@ describe('memorable password generator', () => {
   });
 
   it('keeps four words when there is no inspiration', () => {
+    // Three words can carry at most ~52 bits here, so > 60 bits means four words were used.
+    // (Counting words from the text is unreliable: a few EFF words are hyphenated, like "yo-yo".)
     for (let i = 0; i < 20; i += 1) {
-      for (const s of generateMemorablePasswords()) {
-        const words = s.style === 'camel' ? s.password.match(/[A-Z][a-z]+/g)! : s.password.split(/[-._~/:]/);
-        expect(words.filter((w) => /[a-z]{3,}/i.test(w))).toHaveLength(4);
-      }
+      for (const s of generateMemorablePasswords()) expect(s.entropyBits, s.password).toBeGreaterThan(60);
     }
   });
 

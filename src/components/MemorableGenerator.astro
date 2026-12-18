@@ -1,13 +1,44 @@
 ---
 import Icon from './Icon.astro';
 import Callout from './Callout.astro';
-import { INSPIRATION_MAX_LENGTH } from '../lib/generators/memorable';
+import { INSPIRATION_MAX_LENGTH, MEMORABLE_MAX_LENGTH } from '../lib/generators/memorable';
+import { SENTENCE_MAX_LENGTH } from '../lib/generators/sentence';
+import { THEMES, THEME_IDS } from '../data/phrases';
 ---
 
 <div class="tool" data-memorable-generator>
-  <div class="field">
-    <label class="label" for="mg-inspiration">Inspiration word or phrase <span class="optional">(optional)</span></label>
-    <div class="inspiration-row">
+  <div class="options mg-options">
+    <fieldset class="field fieldset">
+      <legend class="label">Style</legend>
+      <div class="segmented">
+        <label><input type="radio" name="mg-style" value="words" checked data-style /><span>Random words</span></label>
+        <label><input type="radio" name="mg-style" value="sentences" data-style /><span>Silly sentences</span></label>
+      </div>
+      <p class="hint" data-style-hint="words">
+        Four random words with a number and symbol, up to {MEMORABLE_MAX_LENGTH} characters.
+      </p>
+      <p class="hint" data-style-hint="sentences" hidden>
+        Funny made-up sentences from a theme. Long ones (up to {SENTENCE_MAX_LENGTH.long} characters) are stronger; short ones
+        fit sites that limit passwords to {SENTENCE_MAX_LENGTH.short} characters.
+      </p>
+    </fieldset>
+
+    <fieldset class="field fieldset" data-theme-wrap hidden>
+      <legend class="label">Theme</legend>
+      <div class="segmented">
+        {
+          THEME_IDS.map((id, i) => (
+            <label>
+              <input type="radio" name="mg-theme" value={id} checked={i === 0} data-theme />
+              <span>{THEMES[id].label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="field" data-inspiration-wrap>
+      <label class="label" for="mg-inspiration">Inspiration word or phrase <span class="optional">(optional)</span></label>
       <input
         id="mg-inspiration"
         class="input"
@@ -25,20 +56,23 @@ import { INSPIRATION_MAX_LENGTH } from '../lib/generators/memorable';
         data-bwignore
         data-form-type="other"
       />
+      <p class="hint" id="mg-inspiration-hint">
+        Mixed in to make the result easier to remember. It adds <strong>no counted strength</strong>, so strength comes only
+        from the random words, numbers and symbols around it. Letters and numbers only; up to {INSPIRATION_MAX_LENGTH} characters.
+      </p>
+    </div>
+
+    <div class="actions-row">
       <button type="button" class="btn btn--primary" data-generate>
         <Icon name="sparkle" /> Generate 5 passwords
       </button>
     </div>
-    <p class="hint" id="mg-inspiration-hint">
-      Mixed in to make the result easier to remember. It adds <strong>no counted strength</strong>, so strength comes only
-      from the random words, numbers and symbols around it. Letters and numbers only; up to {INSPIRATION_MAX_LENGTH} characters.
-    </p>
   </div>
 
   <Callout variant="warning" class="mg-warning">
     <p>
       <strong>Don’t use personal information.</strong> Skip names, birthdays, pets, addresses, favorite teams, or any part of
-      a password you already use. People who know you (and attackers who research you) try those first.
+      a password you already use. And never use a real quote, lyric or famous saying: attackers have lists of those.
     </p>
   </Callout>
 
@@ -53,14 +87,15 @@ import { INSPIRATION_MAX_LENGTH } from '../lib/generators/memorable';
 </script>
 
 <style>
-  .inspiration-row {
-    display: grid;
-    gap: var(--space-3);
+  .fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
   }
-  @media (min-width: 640px) {
-    .inspiration-row {
-      grid-template-columns: 1fr auto;
-    }
+  .fieldset legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
   }
   .optional {
     color: var(--text-subtle);

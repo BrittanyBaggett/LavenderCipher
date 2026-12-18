@@ -12,7 +12,7 @@ import { loadEstimator, type Estimator } from '../lib/strength/estimator';
 import { analyzePassword } from '../lib/strength/analyze';
 import { bindCopyButton } from '../lib/ui/clipboard';
 import { h } from '../lib/ui/dom';
-import { strengthChip } from '../lib/ui/strengthView';
+import { generatedRating, strengthChip } from '../lib/ui/strengthView';
 import { onWipe } from './passwordField';
 
 const root = document.querySelector<HTMLElement>('[data-passphrase-generator]');
@@ -34,6 +34,7 @@ if (root) {
   const capInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-cap]'));
 
   let current = '';
+  let currentBits = 0;
   let estimator: Estimator | null = null;
 
   const readOptions = (): PassphraseOptions => {
@@ -53,7 +54,7 @@ if (root) {
     const old = root.querySelector('[data-strength]');
     if (!old || !current) return;
     const chip = estimator
-      ? strengthChip(analyzePassword(current, estimator(current)).rating)
+      ? strengthChip(generatedRating(analyzePassword(current, estimator(current)).rating, currentBits))
       : h('span', { class: 'chip chip--neutral', text: 'Analyzing…' });
     chip.setAttribute('data-strength', '');
     old.replaceWith(chip);
@@ -64,6 +65,7 @@ if (root) {
     current = generatePassphrase(opts);
     valueEl.textContent = current;
     const bits = passphraseEntropy(opts);
+    currentBits = bits;
     entropyEl.textContent = `Entropy: ${formatBits(bits)}`;
     entropyDesc.textContent = `${describeEntropy(bits)}. Calculated from how it was generated (${opts.words} random words from 7,776${
       opts.includeNumber || opts.includeSymbol || opts.capitalization === 'one-upper' ? ', plus random extras' : ''
