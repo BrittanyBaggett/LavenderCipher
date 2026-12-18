@@ -34,6 +34,8 @@ export const SITE = {
     google: '', // <meta name="google-site-verification">, if you ever use the meta-tag method
     /** AdSense ownership check. A meta tag only: loads no ad script. */
     adsense: 'ca-pub-4574249324540106', // <meta name="google-adsense-account">
+    /** Impact.com affiliate network. Impact's checker reads a `value` attribute, not `content`. */
+    impact: 'd67ce82d-f6dd-4db2-9a61-83f9763ee1c3', // <meta name="impact-site-verification">
   },
   /** CC BY 3.0 US attribution for the EFF wordlist (required by its license). */
   wordlistAttribution: {

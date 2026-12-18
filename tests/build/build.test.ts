@@ -167,6 +167,16 @@ describe('SEO', () => {
     );
   });
 
+  it('has the Impact verification tag (value attribute) on the homepage only', () => {
+    const home = pages.find((p) => p.route === '/')!;
+    expect(home.doc.querySelector('meta[name="impact-site-verification"]')?.getAttribute('value')).toBe(
+      'd67ce82d-f6dd-4db2-9a61-83f9763ee1c3',
+    );
+    for (const p of pages.filter((pg) => pg.route !== '/')) {
+      expect(p.doc.querySelector('meta[name="impact-site-verification"]'), p.route).toBeNull();
+    }
+  });
+
   it('has robots.txt pointing to the sitemap', () => {
     const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
     expect(robots).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);

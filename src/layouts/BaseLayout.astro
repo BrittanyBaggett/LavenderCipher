@@ -63,6 +63,7 @@ const csp = buildCsp(kind, { ads: adsEnabled, analytics: Boolean(ANALYTICS.cloud
 
 const pageTitle = fullTitle ? title : `${title} | ${SITE.name}`;
 const isHome = Astro.url.pathname === '/';
+const impactAttrs: Record<string, string> = { value: SITE.siteVerification.impact };
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const imageUrl = new URL(image, SITE.url).href;
 
@@ -100,6 +101,8 @@ const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     {isHome && SITE.siteVerification.bing && <meta name="msvalidate.01" content={SITE.siteVerification.bing} />}
     {isHome && SITE.siteVerification.google && <meta name="google-site-verification" content={SITE.siteVerification.google} />}
     {isHome && SITE.siteVerification.adsense && <meta name="google-adsense-account" content={SITE.siteVerification.adsense} />}
+    {/* Impact's verifier reads a non-standard `value` attribute, so it is passed as a spread. */}
+    {isHome && SITE.siteVerification.impact && <meta name="impact-site-verification" {...impactAttrs} />}
     <meta name="theme-color" content="#0D0D12" />
     <meta name="color-scheme" content="dark" />
 
