@@ -141,6 +141,7 @@ test.describe('Memorable Password Generator', () => {
     await expect(items).toHaveCount(5);
     const values = await page.locator('.pw-item__value').allTextContents();
     expect(new Set(values).size).toBe(5);
+    for (const v of values) expect(v.length, v).toBeLessThanOrEqual(30);
     await expect(page.locator('.pw-item .chip').first()).toBeVisible();
     for (const label of await page.locator('.pw-item .chip').allTextContents()) {
       expect(['Strong', 'Very Strong']).toContain(label);
@@ -154,6 +155,7 @@ test.describe('Memorable Password Generator', () => {
     await page.getByRole('button', { name: 'Generate 5 passwords' }).click();
     for (const v of await page.locator('.pw-item__value').allTextContents()) {
       expect(v.toLowerCase()).toContain('sunflower');
+      expect(v.length, v).toBeLessThanOrEqual(30);
     }
     const first = await page.locator('.pw-item__value').first().textContent();
     await page.getByRole('button', { name: 'Replace suggestion 1' }).click();

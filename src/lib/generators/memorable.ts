@@ -3,23 +3,37 @@
  *
  * Builds passwords from random words (EFF Large Wordlist), a random two-digit
  * number, a random symbol and random capitalization, joined either by a random
- * separator or in CamelCase. All randomness comes from the Web Crypto API.
+ * separator or in CamelCase. Every password is at most MEMORABLE_MAX_LENGTH
+ * characters. All randomness comes from the Web Crypto API.
+ *
+ * Length cap: words are drawn uniformly, and any draw whose words are too long
+ * to fit is discarded and redrawn (rejection sampling). Every fitting
+ * combination stays equally likely, and the entropy shown is the exact count
+ * of fitting combinations, so the cap's cost in strength is reported honestly.
  *
  * An optional "inspiration" word or phrase from the user is mixed in to help
  * memorability, but it counts as ZERO bits of entropy: an attacker who knows
  * you might guess it. Strength comes only from the random parts.
  */
 import { securePick, secureRandomInt } from '../crypto/random';
-import { BITS_PER_WORD, EFF_WORDLIST } from '../wordlist';
+import { log2BigInt } from '../entropy';
+import { EFF_WORDLIST } from '../wordlist';
 
 export const MEMORABLE_COUNT = 5;
+export const MEMORABLE_MAX_LENGTH = 30;
 export const MEMORABLE_SYMBOLS = '!@#$%&*?+=';
-export const MEMORABLE_SEPARATORS = ['-', '.', '_', '+', '=', '~', '/', ':'] as const;
-export const INSPIRATION_MAX_LENGTH = 24;
+/** Separators share no characters with MEMORABLE_SYMBOLS, so symbols stay distinguishable. */
+export const MEMORABLE_SEPARATORS = ['-', '.', '_', '~', '/', ':'] as const;
+export const INSPIRATION_MAX_LENGTH = 12;
+/** Random words used when they fit: four, or three alongside an inspiration word. */
+const PREFERRED_WORDS = 4;
+const PREFERRED_WORDS_WITH_INSPIRATION = 3;
+/** Characters added by the two-digit number and the symbol. */
+const EXTRAS_LENGTH = 3;
 
 export interface MemorableSuggestion {
   password: string;
-  /** Approximate entropy of the random parts only (bits). */
+  /** Entropy of the random parts only (bits), accounting for the length cap. */
   entropyBits: number;
   usesInspiration: boolean;
   style: 'separated' | 'camel';
@@ -41,12 +55,71 @@ export interface MemorableOptions {
  */
 export function sanitizeInspiration(input: string | undefined): string {
   if (!input) return '';
-  const cleaned = input
+  return input
     .normalize('NFC')
     .replace(/[^\p{L}\p{N}]+/gu, '')
     .slice(0, INSPIRATION_MAX_LENGTH);
-  return cleaned;
 }
+
+// ---------- Counting word combinations that fit (exact, BigInt) ----------
+
+const WORD_LENGTH_COUNTS: ReadonlyMap<number, number> = (() => {
+  const m = new Map<number, number>();
+  for (const w of EFF_WORDLIST) m.set(w.length, (m.get(w.length) ?? 0) + 1);
+  return m;
+})();
+
+const fitCache = new Map<string, bigint>();
+
+/** Number of ordered k-word sequences whose total length is at most `budget`. */
+export function countWordSequences(k: number, budget: number): bigint {
+  if (budget < 0) return 0n;
+  if (k === 0) return 1n;
+  const key = `${k}:${budget}`;
+  const cached = fitCache.get(key);
+  if (cached !== undefined) return cached;
+  let total = 0n;
+  for (const [len, n] of WORD_LENGTH_COUNTS) {
+    if (len <= budget) total += BigInt(n) * countWordSequences(k - 1, budget - len);
+  }
+  fitCache.set(key, total);
+  return total;
+}
+
+/** Characters available for the random words, given the other parts. */
+function wordBudget(k: number, inspirationLength: number, separatorLength: number): number {
+  const tokens = k + (inspirationLength > 0 ? 1 : 0);
+  return MEMORABLE_MAX_LENGTH - EXTRAS_LENGTH - inspirationLength - (tokens - 1) * separatorLength;
+}
+
+/** Entropy (bits) of the random parts for a given structure. */
+function structureBits(k: number, inspirationLength: number, camel: boolean): number {
+  const fits = countWordSequences(k, wordBudget(k, inspirationLength, camel ? 0 : 1));
+  if (fits === 0n) return -Infinity;
+  const tokens = k + (inspirationLength > 0 ? 1 : 0);
+  const capitalization = camel ? 0 : k; // each random word Title Case or lowercase: 1 bit
+  const number = Math.log2(100) + Math.log2(tokens);
+  const symbol = Math.log2(MEMORABLE_SYMBOLS.length) + Math.log2(tokens);
+  return log2BigInt(fits) + capitalization + number + symbol;
+}
+
+/** Picks how many random words to use: the preferred number if it fits, else the strongest that does. */
+function chooseWordCount(inspirationLength: number, camel: boolean): number {
+  const preferred = inspirationLength > 0 ? PREFERRED_WORDS_WITH_INSPIRATION : PREFERRED_WORDS;
+  let best = 1;
+  let bestBits = -Infinity;
+  for (let k = preferred; k >= 1; k -= 1) {
+    const bits = structureBits(k, inspirationLength, camel);
+    // Prefer more words (more memorable phrasing) unless fewer words are clearly stronger.
+    if (bits > bestBits + 1) {
+      best = k;
+      bestBits = bits;
+    }
+  }
+  return best;
+}
+
+// ---------- Building a suggestion ----------
 
 const titleCase = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 
@@ -56,21 +129,25 @@ function styleInspiration(word: string): string {
   return variants[secureRandomInt(variants.length)]!;
 }
 
-function buildCandidate(inspiration: string): MemorableSuggestion {
-  const randomWordCount = inspiration ? 3 : 4;
-  const words = Array.from({ length: randomWordCount }, () => securePick(EFF_WORDLIST));
-  let bits = randomWordCount * BITS_PER_WORD;
+/** Draws k uniform random words whose total length fits the budget (rejection sampling). */
+function drawFittingWords(k: number, budget: number): string[] {
+  for (let attempt = 0; attempt < 200_000; attempt += 1) {
+    const words = Array.from({ length: k }, () => securePick(EFF_WORDLIST));
+    if (words.reduce((n, w) => n + w.length, 0) <= budget) return words;
+  }
+  throw new Error('Could not fit words within the length limit.');
+}
 
-  const camel = secureRandomInt(9) === 0; // 1 in 9: CamelCase, otherwise one of 8 separators
+function buildCandidate(inspiration: string): MemorableSuggestion {
+  // 1 in (separators + 1): CamelCase, otherwise one of the separators.
+  const camel = secureRandomInt(MEMORABLE_SEPARATORS.length + 1) === 0;
   const separator = camel ? '' : securePick(MEMORABLE_SEPARATORS);
   // Style choice adds entropy but is not counted, to keep the figure conservative.
 
-  let tokens = words.map((w) => {
-    if (camel) return titleCase(w);
-    // Each random word is Title Case or lowercase: 1 bit per word.
-    bits += 1;
-    return secureRandomInt(2) === 0 ? titleCase(w) : w;
-  });
+  const k = chooseWordCount(inspiration.length, camel);
+  const words = drawFittingWords(k, wordBudget(k, inspiration.length, separator.length));
+
+  let tokens = words.map((w) => (camel || secureRandomInt(2) === 0 ? titleCase(w) : w));
 
   if (inspiration) {
     const insertAt = secureRandomInt(tokens.length + 1); // position counted as 0 bits as well
@@ -80,17 +157,15 @@ function buildCandidate(inspiration: string): MemorableSuggestion {
 
   // Two-digit number appended to a randomly chosen token.
   const numberAt = secureRandomInt(tokens.length);
-  const number = String(secureRandomInt(100)).padStart(2, '0');
-  tokens[numberAt] = `${tokens[numberAt]}${number}`;
-  bits += Math.log2(100) + Math.log2(tokens.length);
+  tokens[numberAt] = `${tokens[numberAt]}${String(secureRandomInt(100)).padStart(2, '0')}`;
 
+  // One symbol appended to a randomly chosen token.
   const symbolAt = secureRandomInt(tokens.length);
   tokens[symbolAt] = `${tokens[symbolAt]}${securePick(Array.from(MEMORABLE_SYMBOLS))}`;
-  bits += Math.log2(MEMORABLE_SYMBOLS.length) + Math.log2(tokens.length);
 
   return {
     password: tokens.join(separator),
-    entropyBits: bits,
+    entropyBits: structureBits(k, inspiration.length, camel),
     usesInspiration: Boolean(inspiration),
     style: camel ? 'camel' : 'separated',
   };

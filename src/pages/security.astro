@@ -3,6 +3,11 @@ import InfoLayout from '../layouts/InfoLayout.astro';
 import { RATING_THRESHOLDS } from '../lib/strength/analyze';
 import { ATTACK_SCENARIOS } from '../lib/strength/crackTime';
 import { SYMBOLS, AMBIGUOUS } from '../lib/generators/charsets';
+import {
+  INSPIRATION_MAX_LENGTH,
+  MEMORABLE_MAX_LENGTH,
+  MEMORABLE_SEPARATORS,
+} from '../lib/generators/memorable';
 import { buildCsp } from '../config/security.mjs';
 import { SITE } from '../config/site';
 
@@ -72,13 +77,20 @@ const cspBreach = buildCsp('breach');
 
   <h3>Memorable password generator</h3>
   <p>
-    Each suggestion combines four random EFF words (three if you provide inspiration), a random two-digit number and a random
-    symbol attached to random words, random per-word capitalization, and either a random separator (one of 8) or
-    CamelCase. Our displayed entropy counts the words, number, symbol, their positions and per-word capitalization. It
-    deliberately does <em>not</em> count the style choice, so the figure is conservative.
+    Each suggestion combines four random EFF words (usually three if you provide inspiration), a random two-digit number
+    and a random symbol attached to random words, random per-word capitalization, and either a random separator (one of
+    {MEMORABLE_SEPARATORS.length}, none of which is also used as a symbol) or CamelCase.
   </p>
   <p>
-    Your optional inspiration word is reduced to letters and numbers, limited to 24 characters, and counted as
+    Every suggestion is at most {MEMORABLE_MAX_LENGTH} characters. Words are drawn uniformly, and any draw too long to fit is
+    discarded and redrawn, so every fitting combination stays equally likely. If the preferred number of words can't
+    fit, the generator uses the number of words that gives the most entropy. The displayed entropy uses the exact count
+    of word combinations that fit (computed with arbitrary-precision integers), plus the number, symbol, their positions
+    and per-word capitalization. It deliberately does <em>not</em> count the style choice, so the figure is conservative.
+    The cap costs about 3 bits compared with unlimited length: suggestions without inspiration carry roughly 64–67 bits.
+  </p>
+  <p>
+    Your optional inspiration word is reduced to letters and numbers, limited to {INSPIRATION_MAX_LENGTH} characters, and counted as
     <strong>zero bits</strong> of entropy. It is also passed to the strength estimator as known information, so ratings
     assume an attacker might know it. Every suggestion is analyzed by the pattern-aware estimator, and candidates rated below
     “Strong” are discarded and regenerated. This filtering removes a tiny, weak fraction of outputs, so the true entropy is

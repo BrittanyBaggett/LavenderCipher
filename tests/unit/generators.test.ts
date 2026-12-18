@@ -17,10 +17,16 @@ import {
   sanitizeSeparator,
 } from '../../src/lib/generators/passphrase';
 import {
+  INSPIRATION_MAX_LENGTH,
   MEMORABLE_COUNT,
+  MEMORABLE_MAX_LENGTH,
+  MEMORABLE_SEPARATORS,
+  MEMORABLE_SYMBOLS,
+  countWordSequences,
   generateMemorablePasswords,
   sanitizeInspiration,
 } from '../../src/lib/generators/memorable';
+import { log2BigInt } from '../../src/lib/entropy';
 import { EFF_WORDLIST } from '../../src/lib/wordlist';
 
 const opts = (o: Partial<typeof DEFAULT_RANDOM_OPTIONS> = {}) => ({ ...DEFAULT_RANDOM_OPTIONS, ...o });
@@ -174,16 +180,52 @@ describe('memorable password generator', () => {
     for (const s of list) {
       expect(s.password.toLowerCase()).toContain('sunflower');
       expect(s.usesInspiration).toBe(true);
-      // 3 random words + extras; inspiration adds 0 bits
+      // random words + extras only; the inspiration adds 0 bits
       expect(s.entropyBits).toBeGreaterThan(45);
-      expect(s.entropyBits).toBeLessThan(65);
+      expect(s.entropyBits).toBeLessThan(60);
     }
+  });
+
+  it(`never exceeds ${MEMORABLE_MAX_LENGTH} characters, with or without inspiration`, () => {
+    for (const inspiration of ['', 'jazz', 'Sunflower', 'mountainview', 'x'.repeat(40)]) {
+      for (let i = 0; i < 40; i += 1) {
+        for (const s of generateMemorablePasswords({ inspiration })) {
+          expect(s.password.length, s.password).toBeLessThanOrEqual(MEMORABLE_MAX_LENGTH);
+          expect(s.password.length, s.password).toBeGreaterThanOrEqual(15);
+        }
+      }
+    }
+  });
+
+  it('keeps four words when there is no inspiration', () => {
+    for (let i = 0; i < 20; i += 1) {
+      for (const s of generateMemorablePasswords()) {
+        const words = s.style === 'camel' ? s.password.match(/[A-Z][a-z]+/g)! : s.password.split(/[-._~/:]/);
+        expect(words.filter((w) => /[a-z]{3,}/i.test(w))).toHaveLength(4);
+      }
+    }
+  });
+
+  it('reports the exact entropy of word combinations that fit the cap', () => {
+    // 4 words with a 1-char separator: words may use 30 - 3 (number + symbol) - 3 (separators) = 24 chars.
+    const fits = countWordSequences(4, 24);
+    const all = BigInt(EFF_WORDLIST.length) ** 4n;
+    expect(fits > 0n && fits < all).toBe(true);
+    const expected = log2BigInt(fits) + 4 + Math.log2(100) + Math.log2(4) + Math.log2(10) + Math.log2(4);
+    const separated = generateMemorablePasswords({ count: 10 }).find((s) => s.style === 'separated');
+    if (separated) expect(separated.entropyBits).toBeCloseTo(expected, 6);
+    // The cap costs only a few bits compared with unlimited length.
+    expect(4 * Math.log2(EFF_WORDLIST.length) - log2BigInt(fits)).toBeLessThan(5);
+  });
+
+  it('never uses a separator character as the symbol', () => {
+    for (const sep of MEMORABLE_SEPARATORS) expect(MEMORABLE_SYMBOLS).not.toContain(sep);
   });
 
   it('sanitizes inspiration input', () => {
     expect(sanitizeInspiration('  my dog  rex!! ')).toBe('mydogrex');
     expect(sanitizeInspiration('$$$')).toBe('');
-    expect(sanitizeInspiration('a'.repeat(100))).toHaveLength(24);
+    expect(sanitizeInspiration('a'.repeat(100))).toHaveLength(INSPIRATION_MAX_LENGTH);
   });
 
   it('regenerates candidates rejected by the quality gate', () => {
