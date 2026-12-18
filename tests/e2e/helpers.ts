@@ -21,6 +21,8 @@ export const CONTENT_PAGES = [
   '/learn/password-manager-benefits/',
   '/learn/multifactor-authentication/',
   '/learn/password-security-myths/',
+  '/learn/passkeys-explained/',
+  '/learn/what-to-do-after-a-data-breach/',
   '/about/',
   '/security/',
   '/privacy/',

@@ -56,6 +56,23 @@ describe('pages', () => {
     expect(routes.filter((r) => r.startsWith('/learn/') && r !== '/learn/').length).toBeGreaterThanOrEqual(9);
   });
 
+  it('builds articles whose publish date has arrived and holds back scheduled ones', () => {
+    const dir = join(__dirname, '..', '..', 'src', 'content', 'learn');
+    const routes = new Set(pages.map((p) => p.route));
+    const sitemap = readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8');
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+      const date = readFileSync(join(dir, file), 'utf8').match(/^published:\s*(\S+)/m)![1]!;
+      const route = `/learn/${file.replace(/\.md$/, '')}/`;
+      if (new Date(date).getTime() <= Date.now()) {
+        expect(routes.has(route), `${route} should be published`).toBe(true);
+      } else {
+        expect(routes.has(route), `${route} is scheduled for ${date}`).toBe(false);
+        expect(sitemap, route).not.toContain(route);
+        for (const p of pages) expect(p.html, `${p.route} links to scheduled ${route}`).not.toContain(`href="${route}"`);
+      }
+    }
+  });
+
   it('every page declares a security kind', () => {
     for (const p of pages) expect(['sensitive', 'breach', 'content', 'article'], p.route).toContain(kindOf(p));
   });

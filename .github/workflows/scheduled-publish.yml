@@ -1,0 +1,33 @@
+# Rebuilds the live site once a day so Learning Center articles with a
+# future `published` date appear on that date (see src/lib/articles.ts).
+#
+# Setup (one time): GitHub repo → Settings → Secrets and variables → Actions →
+# New repository secret named CF_PAGES_DEPLOY_HOOK, value = the Cloudflare
+# Pages deploy hook URL. Without the secret this workflow does nothing.
+#
+# Note: GitHub pauses scheduled workflows after 60 days without repository
+# activity. Any push re-enables them, or use "Run workflow" on the Actions tab.
+name: Scheduled publish
+
+on:
+  schedule:
+    - cron: '0 14 * * *' # daily, 14:00 UTC (6:00 or 7:00 in Washington)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Cloudflare Pages deploy hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "CF_PAGES_DEPLOY_HOOK secret is not set; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null
+          echo "Cloudflare Pages rebuild triggered."

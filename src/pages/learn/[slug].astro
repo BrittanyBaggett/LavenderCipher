@@ -1,5 +1,6 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { getPublishedArticles, type Article } from '../../lib/articles';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
@@ -13,12 +14,12 @@ import { readingTime } from '../../lib/readingTime';
 import type { IconName } from '../../lib/ui/icons';
 
 export async function getStaticPaths() {
-  const articles = await getCollection('learn');
+  const articles = await getPublishedArticles();
   return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
 }
 
 interface Props {
-  article: CollectionEntry<'learn'>;
+  article: Article;
 }
 
 const { article } = Astro.props;
@@ -28,7 +29,7 @@ const path = `/learn/${article.id}/`;
 const minutes = readingTime(article.body ?? '');
 const dateFmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
-const all = await getCollection('learn');
+const all = await getPublishedArticles();
 const related = all
   .filter((a) => a.id !== article.id)
   .sort((a, b) => Number(b.data.category === data.category) - Number(a.data.category === data.category) || a.data.order - b.data.order)

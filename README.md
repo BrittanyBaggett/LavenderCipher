@@ -252,6 +252,8 @@ Rebuild after any change. `_headers` and the meta CSP update automatically, and 
 
 **Add an article:** create `src/content/learn/my-topic.md` with front matter matching `src/content.config.ts` (title, description 70–160 chars, category, published date, references). It appears in the Learning Center, the sitemap and related-article lists automatically. Wrap anything that needs fact-checking in `<span class="verify" data-verify="what to check">claim</span>` and run `npm run verify:list`.
 
+**Schedule an article:** give it a future `published:` date. Production builds leave it out (page, lists, sitemap) until a build runs on or after that date. The dev server shows every article so you can preview drafts. Don't link to a scheduled article from one that publishes earlier; `npm run test:build` fails if you do. The workflow `.github/workflows/scheduled-publish.yml` rebuilds the live site daily at 14:00 UTC by calling the Cloudflare deploy hook. One-time setup: in the GitHub repo, go to **Settings → Secrets and variables → Actions → New repository secret**, name it `CF_PAGES_DEPLOY_HOOK`, and paste the deploy hook URL. GitHub pauses scheduled workflows after 60 days with no pushes; any push or a manual **Run workflow** re-enables it.
+
 **Add a tool:**
 
 1. Put pure logic in `src/lib/<area>/` and unit-test it in `tests/unit/`.

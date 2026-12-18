@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedArticles } from '../lib/articles';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PasswordChecker from '../components/PasswordChecker.astro';
 import ToolCard from '../components/ToolCard.astro';
@@ -13,7 +13,7 @@ import type { IconName } from '../lib/ui/icons';
 
 const icons: IconName[] = ['gauge', 'dice', 'sparkle', 'text', 'search'];
 
-const articles = (await getCollection('learn'))
+const articles = (await getPublishedArticles())
   .filter((a) => a.data.featured)
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 3);

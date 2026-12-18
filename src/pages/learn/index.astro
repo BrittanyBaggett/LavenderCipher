@@ -1,12 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedArticles } from '../../lib/articles';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { readingTime } from '../../lib/readingTime';
 import { SITE } from '../../config/site';
 
-const articles = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order);
+const articles = (await getPublishedArticles()).sort((a, b) => a.data.order - b.data.order);
 const categories = ['Basics', 'How attacks work', 'Tools & habits', 'Myths'] as const;
 const intro = {
   Basics: 'Start here: what makes a password strong, and how to measure it.',
