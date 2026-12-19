@@ -236,7 +236,7 @@ Current settings in `src/config/site.ts` (ads and affiliates off; analytics on f
 ```ts
 MONETIZATION.ads = { enabled: false, adsenseClientId: 'ca-pub-4574249324540106', slots: { 'article-inline': '', 'article-end': '' } }
 MONETIZATION.affiliates = { enabled: false, partners: [] }
-ANALYTICS.cloudflareBeaconToken = 'f906d6410fcc4482bb937c1c31fa3bc1'
+ANALYTICS.cloudflareBeaconToken = 'eecc1106bc35410cb6f70f27984a95e3'
 ```
 
 - **AdSense:** set `enabled: true`, your `ca-pub-…` client ID and slot IDs. Ads render only on Learning Center pages (`kind="article"`) via `<AdSlot>`. The CSP is relaxed for Google ad origins on `/learn/*` only (and Trusted Types are turned off there, because AdSense is incompatible). **Before enabling:** add a consent-management platform for EEA/UK visitors, update the Privacy Policy (it already switches its wording automatically), and add `public/ads.txt`.

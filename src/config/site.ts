@@ -83,7 +83,8 @@ export const ANALYTICS = {
    * setup" injection, because that would inject the beacon into every page,
    * including tool pages. The CSP would block it there anyway.
    */
-  cloudflareBeaconToken: 'f906d6410fcc4482bb937c1c31fa3bc1',
+  /** Standalone Web Analytics site for lavendercipher.com (JS snippet install, not Pages-managed). */
+  cloudflareBeaconToken: 'eecc1106bc35410cb6f70f27984a95e3',
 } as const;
 
 export interface NavItem {
