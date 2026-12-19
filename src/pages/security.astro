@@ -223,7 +223,7 @@ const cspBreach = buildCsp('breach');
   <ul>
     <li><code>Strict-Transport-Security</code> (HTTPS only, two years, preload-ready)</li>
     <li><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code> and <code>frame-ancestors 'none'</code> (no framing, preventing clickjacking)</li>
-    <li><code>Referrer-Policy: no-referrer</code></li>
+    <li><code>Referrer-Policy: no-referrer</code> on pages that handle passwords. Informational pages that load analytics use <code>strict-origin</code> instead, which sends only the site’s address (never the page path), because Cloudflare’s analytics collector requires it.</li>
     <li><code>Cross-Origin-Opener-Policy</code> and <code>Cross-Origin-Resource-Policy: same-origin</code></li>
     <li><code>Permissions-Policy</code> disabling camera, microphone, location, payments, USB, sensors and other features we don’t use (clipboard writing is allowed only for copy buttons)</li>
     <li><code>Cache-Control: no-store</code> on pages that handle passwords, and <code>no-transform</code> on every response so our content delivery network never injects scripts or rewrites pages</li>

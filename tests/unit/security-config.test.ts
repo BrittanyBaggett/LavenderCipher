@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsp, buildHeadersFile, HIBP_ORIGIN } from '../../src/config/security.mjs';
+import { buildCsp, buildHeadersFile, HIBP_ORIGIN, referrerPolicyFor } from '../../src/config/security.mjs';
 import { headersFor, matches, parseHeaders } from '../../scripts/serve.mjs';
 
 describe('Content Security Policy', () => {
@@ -27,6 +27,32 @@ describe('Content Security Policy', () => {
   it('omits frame-ancestors from the meta version', () => {
     expect(buildCsp('sensitive', { forMeta: true })).not.toContain('frame-ancestors');
     expect(buildCsp('sensitive')).toContain("frame-ancestors 'none'");
+  });
+});
+
+describe('referrer policy', () => {
+  it('sends no Referer from password pages, ever', () => {
+    for (const kind of ['sensitive', 'breach'] as const) {
+      expect(referrerPolicyFor(kind, { ads: true, analytics: true })).toBe('no-referrer');
+    }
+  });
+
+  it('sends only the origin from pages that load analytics or ads', () => {
+    expect(referrerPolicyFor('content', { analytics: true })).toBe('strict-origin');
+    expect(referrerPolicyFor('article', { ads: true })).toBe('strict-origin');
+    expect(referrerPolicyFor('content', { ads: true })).toBe('no-referrer');
+    expect(referrerPolicyFor('article')).toBe('no-referrer');
+  });
+
+  it('is written to _headers only where it differs from the default', () => {
+    const rules = parseHeaders(
+      buildHeadersFile([
+        { path: '/', kind: 'sensitive' },
+        { path: '/about/', kind: 'content' },
+      ], { analytics: true }),
+    );
+    expect(headersFor(rules, '/')['Referrer-Policy']).toBe('no-referrer');
+    expect(headersFor(rules, '/about/')['Referrer-Policy']).toBe('strict-origin');
   });
 });
 

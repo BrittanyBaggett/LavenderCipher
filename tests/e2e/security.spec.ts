@@ -10,7 +10,8 @@ test.describe('HTTP security headers (from generated _headers)', () => {
       expect(h['strict-transport-security']).toContain('max-age=63072000');
       expect(h['x-content-type-options']).toBe('nosniff');
       expect(h['x-frame-options']).toBe('DENY');
-      expect(h['referrer-policy']).toBe('no-referrer');
+      // Password pages send no Referer; analytics pages send only the origin (required by Cloudflare's collector).
+      expect(h['referrer-policy']).toBe(SENSITIVE_PAGES.includes(path) ? 'no-referrer' : 'strict-origin');
       expect(h['cross-origin-opener-policy']).toBe('same-origin');
       expect(h['permissions-policy']).toContain('camera=()');
 

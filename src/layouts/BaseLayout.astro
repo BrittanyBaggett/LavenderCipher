@@ -17,7 +17,7 @@ import '../styles/tools.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { ANALYTICS, MONETIZATION, SITE } from '../config/site';
-import { buildCsp, isSensitiveKind } from '../config/security.mjs';
+import { buildCsp, isSensitiveKind, referrerPolicyFor } from '../config/security.mjs';
 
 type PageKind = 'sensitive' | 'breach' | 'content' | 'article';
 
@@ -61,6 +61,7 @@ const loadAds = adsEnabled && kind === 'article';
 // Not on noindex pages such as the 404: Cloudflare serves those under arbitrary URLs with the strict default policy.
 const loadAnalytics = Boolean(ANALYTICS.cloudflareBeaconToken) && !sensitive && !noindex;
 const csp = buildCsp(kind, { ads: adsEnabled, analytics: Boolean(ANALYTICS.cloudflareBeaconToken), forMeta: true });
+const referrerPolicy = referrerPolicyFor(kind, { ads: adsEnabled, analytics: Boolean(ANALYTICS.cloudflareBeaconToken) });
 
 const pageTitle = fullTitle ? title : `${title} | ${SITE.name}`;
 const isHome = Astro.url.pathname === '/';
@@ -93,7 +94,7 @@ const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     {/* Production only: the dev server needs inline styles and a live-reload websocket. */}
     {!import.meta.env.DEV && <meta http-equiv="Content-Security-Policy" content={csp} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="referrer" content="no-referrer" />
+    <meta name="referrer" content={referrerPolicy} />
     <meta name="lc-page-kind" content={kind} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />

@@ -155,6 +155,23 @@ export const COMMON_HEADERS = {
 export const DEFAULT_CACHE_CONTROL = 'public, max-age=0, must-revalidate, no-transform';
 export const ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable, no-transform';
 
+/**
+ * Referrer policy. Password pages (and every page by default) send no Referer
+ * at all. Cloudflare Web Analytics and AdSense reject reports without a
+ * Referer header, so pages that load them use `strict-origin`: only the site's
+ * origin (https://lavendercipher.com/) is sent, never the page path, and
+ * nothing at all over plain HTTP.
+ *
+ * @param {PageKind} kind
+ * @param {{ ads?: boolean, analytics?: boolean }} [opts]
+ * @returns {'no-referrer' | 'strict-origin'}
+ */
+export function referrerPolicyFor(kind, opts = {}) {
+  if (isSensitiveKind(kind)) return 'no-referrer';
+  const thirdParty = !!opts.analytics || (kind === 'article' && !!opts.ads);
+  return thirdParty ? 'strict-origin' : 'no-referrer';
+}
+
 /** Headers for HTML documents that may contain passwords in memory. */
 export const SENSITIVE_PAGE_HEADERS = {
   'Cache-Control': 'no-store, no-transform',
@@ -187,13 +204,20 @@ export function buildHeadersFile(pages, opts = {}) {
     '',
   ];
 
-  /** @param {string[]} paths @param {string} csp @param {boolean} sensitive */
-  const addRule = (paths, csp, sensitive) => {
+  /** @param {string[]} paths @param {PageKind} kind */
+  const addRule = (paths, kind) => {
+    const csp = buildCsp(kind, opts);
+    const sensitive = isSensitiveKind(kind);
+    const referrer = referrerPolicyFor(kind, opts);
     for (const path of paths) {
       lines.push(path);
       if (csp !== defaultCsp) {
         lines.push('  ! Content-Security-Policy');
         lines.push(`  Content-Security-Policy: ${csp}`);
+      }
+      if (referrer !== COMMON_HEADERS['Referrer-Policy']) {
+        lines.push('  ! Referrer-Policy');
+        lines.push(`  Referrer-Policy: ${referrer}`);
       }
       if (sensitive) {
         for (const [k, v] of Object.entries(SENSITIVE_PAGE_HEADERS)) {
@@ -211,12 +235,12 @@ export function buildHeadersFile(pages, opts = {}) {
     const sensitive = isSensitiveKind(page.kind);
     if (!sensitive && csp === defaultCsp) continue;
     if (!sensitive && page.path.startsWith('/learn/')) {
-      if (!learnRuleAdded) addRule(['/learn', '/learn/*'], buildCsp('article', opts), false);
+      if (!learnRuleAdded) addRule(['/learn', '/learn/*'], 'article');
       learnRuleAdded = true;
       continue;
     }
     const variants = [...new Set(page.path === '/' ? ['/'] : [page.path, page.path.replace(/\/$/, '')])];
-    addRule(variants, csp, sensitive);
+    addRule(variants, page.kind);
   }
   return lines.join('\n');
 }

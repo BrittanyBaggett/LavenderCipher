@@ -150,7 +150,7 @@ First-time e2e setup: `npx playwright install chromium`.
 | Unbiased class requirement | Whole-password rejection sampling, not insert-and-shuffle |
 | Breach check | SHA-1 via `crypto.subtle`, 5-char prefix only, `Add-Padding: true`, `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `cache: 'no-store'`, 10 s timeout, explicit user action only |
 | CSP | `default-src 'none'`; `script-src 'self'`; `style-src 'self'`; `connect-src 'none'` (breach page: HIBP only); `frame-ancestors 'none'`; `require-trusted-types-for 'script'`; no inline scripts or styles anywhere (enforced by build test) |
-| Headers | HSTS (2y, preload), nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP/CORP, `Permissions-Policy` (everything off except `clipboard-write=(self)`), `Cache-Control: no-store` on password pages, and `no-transform` on every response so the CDN can't inject or rewrite anything |
+| Headers | HSTS (2y, preload), nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` (password pages; analytics pages use `strict-origin`, which Cloudflare's collector requires), COOP/CORP, `Permissions-Policy` (everything off except `clipboard-write=(self)`), `Cache-Control: no-store` on password pages, and `no-transform` on every response so the CDN can't inject or rewrite anything |
 | No persistence | No cookies, localStorage, sessionStorage, IndexedDB, URL params or history writes (source scan + browser test); fields wiped on `pagehide` |
 | Input hardening | No `<form>`; `autocomplete="off"`, `spellcheck="false"`, autocorrect and autocapitalize off, password-manager ignore hints |
 | XSS hardening | All runtime text via `textContent`; `innerHTML`, `eval` and similar banned by test; Trusted Types enforced |

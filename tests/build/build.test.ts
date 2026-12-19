@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { parse } from 'node-html-parser';
 import { describe, expect, it } from 'vitest';
-import { buildCsp } from '../../src/config/security.mjs';
+import { buildCsp, referrerPolicyFor } from '../../src/config/security.mjs';
 import { ANALYTICS, MONETIZATION } from '../../src/config/site';
 import { parseHeaders, headersFor } from '../../scripts/serve.mjs';
 
@@ -245,6 +245,8 @@ describe('security posture', () => {
     for (const p of pages) {
       const meta = p.doc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content');
       expect(meta, p.route).toBe(buildCsp(kindOf(p) as never, { ...CSP_OPTS, forMeta: true }));
+      const referrer = p.doc.querySelector('meta[name="referrer"]')?.getAttribute('content');
+      expect(referrer, p.route).toBe(referrerPolicyFor(kindOf(p) as never, CSP_OPTS));
     }
   });
 
@@ -264,6 +266,8 @@ describe('security posture', () => {
       const h = headersFor(rules, p.route);
       const kind = kindOf(p) as 'sensitive' | 'breach' | 'content' | 'article';
       expect(h['Content-Security-Policy'], p.route).toBe(buildCsp(kind, CSP_OPTS));
+      expect(h['Referrer-Policy'], p.route).toBe(referrerPolicyFor(kind, CSP_OPTS));
+      if (kind === 'sensitive' || kind === 'breach') expect(h['Referrer-Policy'], p.route).toBe('no-referrer');
       expect(h['Strict-Transport-Security']).toBeTruthy();
       // Every HTML response is no-transform, so Cloudflare can't inject scripts into it.
       expect(h['Cache-Control'], p.route).toContain('no-transform');
