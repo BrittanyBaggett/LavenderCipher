@@ -58,7 +58,8 @@ const {
 const sensitive = isSensitiveKind(kind);
 const adsEnabled = MONETIZATION.ads.enabled && Boolean(MONETIZATION.ads.adsenseClientId);
 const loadAds = adsEnabled && kind === 'article';
-const loadAnalytics = Boolean(ANALYTICS.cloudflareBeaconToken) && !sensitive;
+// Not on noindex pages such as the 404: Cloudflare serves those under arbitrary URLs with the strict default policy.
+const loadAnalytics = Boolean(ANALYTICS.cloudflareBeaconToken) && !sensitive && !noindex;
 const csp = buildCsp(kind, { ads: adsEnabled, analytics: Boolean(ANALYTICS.cloudflareBeaconToken), forMeta: true });
 
 const pageTitle = fullTitle ? title : `${title} | ${SITE.name}`;

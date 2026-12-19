@@ -2,7 +2,7 @@
 import InfoLayout from '../layouts/InfoLayout.astro';
 import { SITE, MONETIZATION, ANALYTICS } from '../config/site';
 
-const adsOn = MONETIZATION.ads.enabled;
+const adsOn = MONETIZATION.ads.enabled && Boolean(MONETIZATION.ads.adsenseClientId);
 const analyticsOn = Boolean(ANALYTICS.cloudflareBeaconToken);
 ---
 
@@ -11,7 +11,7 @@ const analyticsOn = Boolean(ANALYTICS.cloudflareBeaconToken);
   description="LavenderCipher’s privacy policy: we don’t collect, store or transmit your passwords, use no accounts or cookies, and keep tool pages free of trackers."
   eyebrow="Legal"
   lead="The short version: your passwords never leave your device, we don’t have accounts or cookies, and tool pages have no trackers."
-  updated={SITE.legalLastUpdated}
+  updated={SITE.privacyLastUpdated}
 >
   <h2>Summary</h2>
   <ul>

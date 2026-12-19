@@ -30,7 +30,10 @@ const [shortMin, shortMax, longMin, longMax] = [
   Math.max(...longBits),
 ];
 import { buildCsp } from '../config/security.mjs';
-import { SITE } from '../config/site';
+import { ANALYTICS, MONETIZATION, SITE } from '../config/site';
+
+const analyticsOn = Boolean(ANALYTICS.cloudflareBeaconToken);
+const adsOn = MONETIZATION.ads.enabled && Boolean(MONETIZATION.ads.adsenseClientId);
 
 const cspStrict = buildCsp('sensitive');
 const cspBreach = buildCsp('breach');
@@ -42,7 +45,7 @@ const cspBreach = buildCsp('breach');
   description="Exactly how LavenderCipher generates passwords, estimates strength, checks breaches with k-anonymity, and protects your privacy, including known limitations."
   eyebrow="Transparency"
   lead="How every tool works, what we do to protect you, and the limitations you should know about. If something here is unclear or wrong, please tell us."
-  updated={SITE.legalLastUpdated}
+  updated={SITE.methodologyLastUpdated}
 >
   <h2 id="principles">Our principles</h2>
   <ul>
@@ -246,10 +249,19 @@ const cspBreach = buildCsp('breach');
 
   <h2 id="ads">Advertising and analytics</h2>
   <p>
-    LavenderCipher currently runs <strong>no advertising and no analytics</strong>. If we add them in the future, they will
-    be limited to educational pages. They will <strong>never</strong> load on pages where you type or generate passwords, and
-    the Content Security Policy on those pages would block them even if loaded by mistake. Any change will be reflected in
-    our <a href="/privacy/">Privacy Policy</a>.
+    {
+      analyticsOn
+        ? 'On informational and Learning Center pages only, LavenderCipher uses Cloudflare Web Analytics to count page views. It is cookieless and doesn’t track you across sites. Those pages’ Content Security Policy allows exactly two extra addresses: static.cloudflareinsights.com (the script) and cloudflareinsights.com (where page-view counts are sent).'
+        : 'LavenderCipher currently runs no analytics.'
+    }
+    {adsOn ? ' Learning Center articles may also show Google AdSense ads.' : ' It runs no advertising.'}
+  </p>
+  <p>
+    Analytics and ads <strong>never</strong> load on pages where you type or generate passwords: the homepage, the strength
+    checker, the three generators and the breach checker. Those pages keep the strict policy shown above
+    (<code>script-src 'self'</code>, <code>connect-src 'none'</code>), so the browser would block such scripts even if one were
+    added by mistake, and our automated tests fail the build if one appears. Changes are reflected in our
+    <a href="/privacy/">Privacy Policy</a>.
   </p>
 
   <h2 id="limitations">Known limitations</h2>

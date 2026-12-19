@@ -2,7 +2,7 @@
  * The most important tests in the project: passwords must never be
  * transmitted, stored, or placed in URLs, on any page.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { CANARY, SENSITIVE_PAGES, findLeaks, mockHibp, recordRequests, sha1Upper } from './helpers';
 
 const HASH = sha1Upper(CANARY);

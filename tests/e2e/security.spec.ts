@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { ALL_PAGES, SENSITIVE_PAGES, watchForErrors } from './helpers';
 
 test.describe('HTTP security headers (from generated _headers)', () => {
@@ -25,10 +25,16 @@ test.describe('HTTP security headers (from generated _headers)', () => {
       expect(csp.split(',').length).toBe(1);
 
       if (path === '/password-breach-checker/') {
-        expect(csp).toContain('connect-src https://api.pwnedpasswords.com');
-      } else {
+        expect(csp).toContain('connect-src https://api.pwnedpasswords.com;');
+      } else if (SENSITIVE_PAGES.includes(path)) {
         expect(csp).toContain("connect-src 'none'");
+        expect(csp).not.toContain('cloudflareinsights');
+      } else {
+        // Informational pages may load Cloudflare Web Analytics, and nothing else third-party.
+        expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+        expect(csp).toContain('connect-src https://cloudflareinsights.com;');
       }
+      if (SENSITIVE_PAGES.includes(path)) expect(csp).toContain("script-src 'self';");
       // Exactly one Cache-Control value, always no-transform (blocks CDN script injection).
       expect(h['cache-control']).toContain('no-transform');
       if (SENSITIVE_PAGES.includes(path)) expect(h['cache-control']).toBe('no-store, no-transform');
@@ -63,18 +69,35 @@ test.describe('pages run without CSP violations or errors', () => {
   }
 });
 
-test('no inline scripts and no third-party scripts in any page', async ({ page }) => {
+test('no inline scripts anywhere; third-party scripts only analytics, only on informational pages', async ({ page }) => {
   for (const path of ALL_PAGES) {
     await page.goto(path);
     const scripts = await page.locator('script').evaluateAll((els) =>
       els.map((s) => ({ src: s.getAttribute('src'), type: s.getAttribute('type'), inline: (s.textContent ?? '').trim().length > 0 })),
     );
+    const sensitive = SENSITIVE_PAGES.includes(path);
     for (const s of scripts) {
       if (s.type === 'application/ld+json') continue;
       expect(s.inline, `inline script on ${path}`).toBe(false);
-      expect(s.src, `external script on ${path}`).toMatch(/^\/_astro\//);
+      const allowed = sensitive ? /^\/_astro\// : /^(\/_astro\/|https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js$)/;
+      expect(s.src, `external script on ${path}`).toMatch(allowed);
     }
+    if (!sensitive) expect(scripts.some((s) => s.src?.includes('cloudflareinsights')), `analytics on ${path}`).toBe(true);
   }
+});
+
+test('password pages never request analytics, even after use', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('cloudflareinsights')) requested.push(`${page.url()} -> ${r.url()}`);
+  });
+  for (const path of SENSITIVE_PAGES) {
+    await page.goto(path);
+    const input = page.locator('[data-pw-input]').first();
+    if (await input.count()) await input.fill('Tr0ub4dor&3');
+    await page.waitForLoadState('networkidle');
+  }
+  expect(requested).toEqual([]);
 });
 
 test('framing is refused (clickjacking protection)', async ({ request }) => {

@@ -231,18 +231,18 @@ The header already includes `preload`. Once you're sure every subdomain will be 
 
 ## Configuration: monetization and analytics
 
-All off by default, in `src/config/site.ts`:
+Current settings in `src/config/site.ts` (ads and affiliates off; analytics on for informational pages):
 
 ```ts
-MONETIZATION.ads = { enabled: false, adsenseClientId: '', slots: { 'article-inline': '', 'article-end': '' } }
+MONETIZATION.ads = { enabled: false, adsenseClientId: 'ca-pub-4574249324540106', slots: { 'article-inline': '', 'article-end': '' } }
 MONETIZATION.affiliates = { enabled: false, partners: [] }
-ANALYTICS.cloudflareBeaconToken = ''
+ANALYTICS.cloudflareBeaconToken = 'f906d6410fcc4482bb937c1c31fa3bc1'
 ```
 
 - **AdSense:** set `enabled: true`, your `ca-pub-…` client ID and slot IDs. Ads render only on Learning Center pages (`kind="article"`) via `<AdSlot>`. The CSP is relaxed for Google ad origins on `/learn/*` only (and Trusted Types are turned off there, because AdSense is incompatible). **Before enabling:** add a consent-management platform for EEA/UK visitors, update the Privacy Policy (it already switches its wording automatically), and add `public/ads.txt`.
 - **Affiliates:** add partners (`name`, `url`, `blurb`, `highlights`) and set `enabled: true`. `<AffiliateCard>` shows a disclosure and uses `rel="sponsored noopener"`.
 - **Sponsored articles:** add `sponsor: { name, url }` to an article's front matter to show a disclosure banner.
-- **Analytics:** paste a Cloudflare Web Analytics token. It loads only on non-password pages.
+- **Analytics:** Cloudflare Web Analytics, via an explicit script tag on informational and Learning Center pages only (not password pages, not the 404). Those pages' CSP allows `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (reports). Keep Web Analytics **disabled** in the Pages project's **Metrics** tab: that setting injects the beacon into every page at deploy time, including password pages, where the CSP blocks it. Browser tests stub the beacon so test runs don't send page views. Clear the token to turn analytics off; the Privacy Policy and methodology page update their wording automatically.
 
 Rebuild after any change. `_headers` and the meta CSP update automatically, and the tests verify tool pages stay clean.
 

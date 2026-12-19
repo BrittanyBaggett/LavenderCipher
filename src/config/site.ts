@@ -25,6 +25,10 @@ export const SITE = {
     governingLaw: 'the State of Washington',
   },
   legalLastUpdated: '2026-12-01',
+  /** Bump when the Privacy Policy's substance changes (e.g. analytics or ads switched on). */
+  privacyLastUpdated: '2026-12-18',
+  /** Bump when Security & Methodology changes. */
+  methodologyLastUpdated: '2026-12-18',
   /**
    * Search-engine ownership verification meta tags, added to the homepage only.
    * Keep them after verification succeeds, or the site becomes unverified.
@@ -79,7 +83,7 @@ export const ANALYTICS = {
    * setup" injection, because that would inject the beacon into every page,
    * including tool pages. The CSP would block it there anyway.
    */
-  cloudflareBeaconToken: '',
+  cloudflareBeaconToken: 'f906d6410fcc4482bb937c1c31fa3bc1',
 } as const;
 
 export interface NavItem {

@@ -215,7 +215,7 @@ export function buildHeadersFile(pages, opts = {}) {
       learnRuleAdded = true;
       continue;
     }
-    const variants = page.path === '/' ? ['/'] : [page.path, page.path.replace(/\/$/, '')];
+    const variants = [...new Set(page.path === '/' ? ['/'] : [page.path, page.path.replace(/\/$/, '')])];
     addRule(variants, csp, sensitive);
   }
   return lines.join('\n');

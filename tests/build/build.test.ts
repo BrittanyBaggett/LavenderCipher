@@ -7,6 +7,7 @@ import { join, relative, sep } from 'node:path';
 import { parse } from 'node-html-parser';
 import { describe, expect, it } from 'vitest';
 import { buildCsp } from '../../src/config/security.mjs';
+import { ANALYTICS, MONETIZATION } from '../../src/config/site';
 import { parseHeaders, headersFor } from '../../scripts/serve.mjs';
 
 const DIST = join(__dirname, '..', '..', 'dist');
@@ -31,6 +32,10 @@ const pages = htmlFiles.map((file) => {
 });
 const indexable = pages.filter((p) => !p.doc.querySelector('meta[name="robots"]')?.getAttribute('content')?.includes('noindex'));
 const kindOf = (p: (typeof pages)[number]) => p.doc.querySelector('meta[name="lc-page-kind"]')?.getAttribute('content');
+const isSensitive = (p: (typeof pages)[number]) => ['sensitive', 'breach'].includes(kindOf(p) ?? '');
+const ANALYTICS_ON = Boolean(ANALYTICS.cloudflareBeaconToken);
+const ADS_ON = MONETIZATION.ads.enabled && Boolean(MONETIZATION.ads.adsenseClientId);
+const CSP_OPTS = { ads: ADS_ON, analytics: ANALYTICS_ON };
 
 describe('pages', () => {
   it('builds every required page', () => {
@@ -200,7 +205,9 @@ describe('security posture', () => {
       for (const s of p.doc.querySelectorAll('script')) {
         if (s.getAttribute('type') === 'application/ld+json') continue;
         expect(s.textContent.trim(), `inline script in ${p.route}`).toBe('');
-        expect(s.getAttribute('src'), p.route).toMatch(/^\/_astro\//);
+        const src = s.getAttribute('src') ?? '';
+        if (isSensitive(p) || !ANALYTICS_ON) expect(src, p.route).toMatch(/^\/_astro\//);
+        else expect(src, p.route).toMatch(/^(\/_astro\/|https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js$)/);
       }
       expect(p.doc.querySelectorAll('style').length, `<style> in ${p.route}`).toBe(0);
       expect(p.doc.querySelectorAll('[style]').length, `style attribute in ${p.route}`).toBe(0);
@@ -208,14 +215,24 @@ describe('security posture', () => {
     }
   });
 
-  it('loads nothing from third-party origins', () => {
+  it('loads nothing from third-party origins (except opt-in analytics on informational pages)', () => {
     for (const p of pages) {
       for (const el of p.doc.querySelectorAll('script[src], link[href], img[src], iframe')) {
         const url = el.getAttribute('src') ?? el.getAttribute('href') ?? '';
         if (el.tagName === 'LINK' && el.getAttribute('rel') === 'canonical') continue;
-        expect(url.startsWith('/') || url.startsWith('data:'), `${p.route}: ${url}`).toBe(true);
+        const analytics = url === 'https://static.cloudflareinsights.com/beacon.min.js';
+        const ok = url.startsWith('/') || url.startsWith('data:') || (analytics && ANALYTICS_ON && !isSensitive(p));
+        expect(ok, `${p.route}: ${url}`).toBe(true);
       }
     }
+  });
+
+  it('loads analytics on every informational page when it is configured', () => {
+    for (const p of indexable.filter((pg) => !isSensitive(pg))) {
+      expect(p.html.includes('static.cloudflareinsights.com/beacon.min.js'), p.route).toBe(ANALYTICS_ON);
+    }
+    // Never on noindex pages (the 404), which Cloudflare serves under the strict default policy.
+    for (const p of pages.filter((pg) => !indexable.includes(pg))) expect(p.html, p.route).not.toContain('beacon.min.js');
   });
 
   it('contains no ad or analytics code on sensitive pages', () => {
@@ -227,7 +244,7 @@ describe('security posture', () => {
   it('meta CSP matches the page kind', () => {
     for (const p of pages) {
       const meta = p.doc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content');
-      expect(meta, p.route).toBe(buildCsp(kindOf(p) as never, { forMeta: true }));
+      expect(meta, p.route).toBe(buildCsp(kindOf(p) as never, { ...CSP_OPTS, forMeta: true }));
     }
   });
 
@@ -246,7 +263,7 @@ describe('security posture', () => {
     for (const p of pages.filter((pg) => pg.route.endsWith('/'))) {
       const h = headersFor(rules, p.route);
       const kind = kindOf(p) as 'sensitive' | 'breach' | 'content' | 'article';
-      expect(h['Content-Security-Policy'], p.route).toBe(buildCsp(kind));
+      expect(h['Content-Security-Policy'], p.route).toBe(buildCsp(kind, CSP_OPTS));
       expect(h['Strict-Transport-Security']).toBeTruthy();
       // Every HTML response is no-transform, so Cloudflare can't inject scripts into it.
       expect(h['Cache-Control'], p.route).toContain('no-transform');
