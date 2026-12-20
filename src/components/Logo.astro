@@ -1,37 +1,64 @@
 ---
 /**
- * LavenderCipher wordmark (text only). The favicon and app icons in public/
- * are separate; regenerate them with `npm run images` if they change.
+ * LavenderCipher logo: the key mark (public/logo-mark.svg, derived from the
+ * Affinity logo, recoloured for the dark theme) plus the wordmark as live text.
+ * The favicon and app icons in public/ use the key's bow; regenerate the PNGs
+ * with `npm run images` if either SVG changes.
  */
 interface Props {
   size?: 'md' | 'sm';
   class?: string;
 }
 const { size = 'md', class: className } = Astro.props;
+// logo-mark.svg viewBox is 5130 × 2000
+const markHeight = size === 'md' ? 34 : 30;
+const markWidth = Math.round((markHeight * 5130) / 2000);
 ---
 
 <span class:list={['logo', `logo--${size}`, className]}>
-  Lavender<span class="logo__accent">Cipher</span>
+  <img class="logo__mark" src="/logo-mark.svg" alt="" width={markWidth} height={markHeight} decoding="async" />
+  <span class="logo__text">Lavender <span class="logo__accent">Cipher</span></span>
 </span>
 
 <style>
   .logo {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: var(--text);
     line-height: 1;
+    white-space: nowrap;
     transition: text-shadow var(--dur) var(--ease);
   }
+  .logo__mark {
+    display: block;
+    flex: none;
+    height: auto;
+    transition: filter var(--dur) var(--ease);
+  }
   .logo--md {
-    font-size: 1.4rem;
+    font-size: 1.05rem;
   }
   .logo--sm {
-    font-size: 1.25rem;
+    font-size: 0.98rem;
   }
   .logo__accent {
     color: var(--accent);
-    font-weight: 450;
+  }
+  @media (max-width: 400px) {
+    .logo {
+      gap: 0.45rem;
+      letter-spacing: 0.05em;
+    }
+    .logo--md {
+      font-size: 0.88rem;
+    }
+    .logo--md .logo__mark {
+      width: 70px;
+    }
   }
 </style>

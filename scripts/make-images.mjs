@@ -20,6 +20,7 @@ const FRAUNCES = font('fraunces', 'fraunces-latin-wght-normal.woff2');
 const FRAUNCES_ITALIC = font('fraunces', 'fraunces-latin-wght-italic.woff2');
 const INTER = font('inter', 'inter-latin-wght-normal.woff2');
 const LOGO = readFileSync(join(PUBLIC, 'favicon.svg'), 'utf8');
+const MARK = readFileSync(join(PUBLIC, 'logo-mark.svg'), 'utf8');
 
 const base = `
   @font-face { font-family: Fraunces; src: url(${FRAUNCES}) format('woff2'); font-weight: 100 900; }
@@ -33,8 +34,10 @@ const og = `<!doctype html><html><head><style>${base}
   body { width: 1200px; height: 630px; overflow: hidden; font-family: Inter; color: #F7F4FC;
     background: radial-gradient(60% 80% at 78% 30%, rgba(180,154,245,.22), transparent 70%), #0D0D12; }
   .wrap { position: absolute; inset: 0; padding: 84px 92px; display: flex; flex-direction: column; justify-content: space-between; }
-  .word { font-family: Fraunces; font-size: 56px; font-weight: 600; letter-spacing: -0.01em; }
-  .word span { color: #B49AF5; font-weight: 420; }
+  .word { display: flex; align-items: center; gap: 26px; font-family: Fraunces; font-size: 40px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.08em; }
+  .word svg { width: 205px; height: 80px; flex: none; }
+  .word span { color: #B49AF5; }
   h1 { font-family: Fraunces; font-weight: 560; font-size: 78px; line-height: 1.04; letter-spacing: -0.025em; }
   h1 em { color: #B49AF5; font-weight: 460; }
   .chips { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -42,7 +45,7 @@ const og = `<!doctype html><html><head><style>${base}
     font-size: 24px; color: #DCCBF9; font-weight: 500; }
   .frame { position: absolute; inset: 28px; border: 1.5px solid rgba(220,203,249,.1); border-radius: 36px; }
 </style></head><body><div class="frame"></div><div class="wrap">
-  <div class="word">Lavender<span>Cipher</span></div>
+  <div class="word">${MARK}<div>Lavender <span>Cipher</span></div></div>
   <h1>Stronger passwords.<br><em>Smarter security.</em></h1>
   <div class="chips"><div class="chip">Strength checker</div><div class="chip">Password &amp; passphrase generators</div><div class="chip">Breach checker</div><div class="chip">100% in your browser</div></div>
 </div></body></html>`;

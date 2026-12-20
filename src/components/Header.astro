@@ -11,7 +11,7 @@ const generatorActive = generators.some((g) => isActive(g.href));
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a href="/" class="site-header__brand" aria-label="LavenderCipher home">
+    <a href="/" class="site-header__brand" aria-label="Lavender Cipher home">
       <Logo />
     </a>
 
@@ -107,6 +107,9 @@ const generatorActive = generators.some((g) => isActive(g.href));
   }
   .site-header__brand:hover :global(.logo) {
     text-shadow: 0 0 18px rgb(180 154 245 / 0.45);
+  }
+  .site-header__brand:hover :global(.logo__mark) {
+    filter: drop-shadow(0 0 8px rgb(180 154 245 / 0.45));
   }
 
   .site-nav {
